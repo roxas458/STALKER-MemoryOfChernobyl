@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32">
+ <circle r="15" fill="#171711" stroke="#766634" stroke-width="2"/>
+ <g fill="#e1b645">
+  <path id="sector" d="M -12 0 A12 12 0 0 1 -6 -10.392 L-2 -3.464 A4 4 0 0 0 -4 0Z"/>
+  <use href="#sector" transform="rotate(120)"/><use href="#sector" transform="rotate(240)"/>
+  <circle r="2.6"/>
+ </g>
+</svg>

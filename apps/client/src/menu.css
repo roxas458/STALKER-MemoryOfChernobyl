@@ -1,0 +1,106 @@
+.menu {
+  --panel-w: clamp(256px, 36.3vh, 23vw);
+  position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+  isolation: isolate; background: #070805; user-select: none;
+}
+.menu, .menu button, .menu dialog { cursor: var(--mouse) }
+.cabin, .mist { position: absolute; inset: 0; z-index: -2; pointer-events: none }
+.cabin {
+  background: url('/art/cabin.webp') center / cover no-repeat;
+  filter: brightness(var(--brightness,1)) saturate(.72);
+}
+.mist {
+  z-index: -1;
+  background: radial-gradient(ellipse at 63% 46%, transparent 36%, #02030024 68%, #000a 106%),
+    linear-gradient(90deg, #0003, transparent 53%);
+}
+.animated .mist::after {
+  content: ''; position: absolute; inset: 0; opacity: .08; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 29% 42% at 65% 36%, #d2e0eb, transparent 95%);
+  animation: overcast 23s infinite;
+}
+@keyframes overcast { 0%,100% { opacity: .05 } 24% { opacity: .16 } 70% {opacity: .01} 75% {opacity: .22} 85% {opacity: .02} }
+.station { position: absolute; left: 24.4%; bottom: 9%; width: var(--panel-w); transform: translateX(-50%) }
+.wordmark {
+  display: flex; flex-direction: column; align-items: center; margin-bottom: 10%;
+  color: #dfdeca; line-height: 1; text-align: center;
+  filter: drop-shadow(0 3px 6px #030503);
+}
+.wordmark span {
+  font: 400 calc(var(--panel-w) * .274)/1.16 'Anton', Impact, sans-serif; letter-spacing: .051em;
+  text-indent: .051em; filter: url(#wear);
+}
+.wordmark small {
+  margin-top: 1.4%; text-indent: .24em; font: 700 calc(var(--panel-w) * .053)/1.25 var(--head);
+  letter-spacing: .24em; color: #c0ae81; white-space: nowrap;
+}
+.glass {
+  width: 100%; aspect-ratio: 392/578;
+  position: relative; padding-top: 14.6%;
+  box-shadow: 0 4px 24px #000a; background: #222820 url('/art/panel.webp') center / 100% 100%;
+}
+.glass::before {
+  content: ''; position: absolute; inset: 2.8% 2%;
+  background: repeating-linear-gradient(#070a0660 0 1px, transparent 1px 4px), #85917f1c;
+  box-shadow: inset 0 0 20px #0008; pointer-events: none;
+}
+.glass button {
+  position: relative; display: grid; place-items: center;
+  height: calc(var(--panel-w) * .132); width: 100%;
+  text-align: center; color: #f1f0e5; text-shadow: 0 1px 3px #060706;
+  outline: 0;
+  font: 700 calc(var(--panel-w) * .063)/1.12 var(--head);
+  letter-spacing: .042em;
+}
+.glass button span { z-index: 1; filter: url(#lettering); transform: scaleX(1.09) }
+.glass button.active span { transform: scaleX(1.14) scale(1.095); color: #fffef1 }
+.glass .active::before, .glass .active::after {
+  content: ''; position: absolute; top: 10%; bottom: 10%;
+}
+.glass .active::before {
+  left: -1%; right: -1%; box-shadow: 0 2px 4px #000c, inset 0 1px #b4b2a46e, inset 0 -2px #070805af;
+  background: linear-gradient(#9095873b, #42463cd9 46%, #23251ed9 56%, #30332ac7),
+    url('/art/panel.webp') 30% 18% / 112% auto;
+  border-inline: calc(var(--panel-w)*.033) ridge #46483f;
+}
+.glass .active::after {
+  left: 4.7%; right: 4.7%; opacity: .97;
+  background:
+    radial-gradient(ellipse 10% 70% at left, #fff781, #f8c42180 38%, transparent 100%),
+    radial-gradient(ellipse 10% 70% at right, #fff781, #f8c42180 38%, transparent 100%);
+  border-inline: 2px solid #b1aa7a;
+}
+.signed { position: absolute; left: 8%; right: 8%; bottom: 16%; text-align: center; color: #d5cc9b; font: 500 14px var(--mono) }
+.version {
+  position: absolute; bottom: 1.6%; left: 1.45%; color: #aaa295; letter-spacing: .07em;
+  font: 700 clamp(14px,1.98vh,24px)/1 var(--head); filter: url(#wear);
+}
+.creating .cabin { background-image: url('/art/cover.webp') }
+.creating .station { visibility: hidden }
+.creating dialog::backdrop { background: linear-gradient(90deg, #0006, #0001) }
+.creating dialog { margin-left: max(5vw, calc(24vw - 200px)) }
+@media (max-aspect-ratio: 4/3) {
+  .menu { --panel-w: min(37vw, 39vh) }
+  .station { left: 26%; bottom: 11% }
+  .cabin { background-position: 55% center }
+}
+@media (max-aspect-ratio: 4/5) {
+  .menu { --panel-w: min(68vw, 39dvh) }
+  .station { left: 50%; bottom: 6% }
+  .wordmark { margin-bottom: 8%; filter: drop-shadow(0 3px 7px black) drop-shadow(0 0 18px black) }
+  .cabin { background-position: 74% center }
+  .mist { background: linear-gradient(0deg,#000a,transparent 70%) }
+  .version { bottom: 2%; left: 4% }
+  .creating dialog { margin-inline: auto }
+  .glass button { font-size: max(16px, calc(var(--panel-w) * .064)) }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .menu { --panel-w: min(40vw,53dvh) }
+  .station { bottom: 4% }
+  .wordmark { margin-bottom: 4% }
+  .wordmark span { font-size: calc(var(--panel-w)*.19) }
+  .wordmark small { font-size: calc(var(--panel-w)*.044) }
+  .glass button { font-size: max(13px, calc(var(--panel-w) * .064)); height: calc(var(--panel-w)*.164) }
+  .version { left: 1%; font-size: 12px }
+}
+@media (prefers-reduced-motion: reduce) { .animated .mist::after { animation: none } }

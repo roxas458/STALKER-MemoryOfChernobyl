@@ -1,0 +1,81 @@
+:root {
+  font: 16px/1.45 'IBM Plex Sans', sans-serif;
+  color: #e6e5d7;
+  --gold: #efc765;
+  --mono: 'IBM Plex Mono', monospace;
+  --head: 'Oswald', Impact, sans-serif;
+  --mouse: url(/arrow.svg) 2 2, auto;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+body { overflow: hidden }
+button, input { font: inherit; color: inherit; border-radius: 0 }
+button {
+  background: none;
+  border: 0;
+  touch-action: manipulation;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible, input:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px }
+button:disabled { opacity: .52 }
+button:not(:disabled):active { filter: brightness(.8) }
+h1,h2,h3,p,dl,dd { margin: 0 }
+h2,h3 { font: 700 1.5rem/1.15 var(--head); letter-spacing: .025em }
+h3 { font-size: 1.2rem; color: var(--gold) }
+p { line-height: 1.55; color: #d3d4c7; margin-block: 1rem }
+[role=alert] { color: #ffc696 }
+::selection { color: #101413; background: var(--gold) }
+.waiting { height: 100dvh; display: grid; place-items: center; background: #10120f; font: 18px var(--mono) }
+.metal {
+  background: linear-gradient(90deg, #121511eb, #171b18db), url('/art/panel.webp') center / 100% 100%;
+  border: 1px solid #6f6f5f; box-shadow: inset 0 0 0 3px #10120e, inset 0 0 0 4px #ffffff18, 0 8px 40px #0009;
+  color: #f2efe2;
+}
+dialog { width: min(410px, 93vw); max-height: 92dvh; padding: 24px 26px 28px }
+dialog::backdrop { background: #030501a6 }
+dialog header, .controls label, .help dl > div {
+  display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+}
+dialog header { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid #78796a77 }
+.icon { display: grid; place-items: center; width: 34px; height: 34px; color: #c5c6b7 }
+.icon:hover { color: var(--gold) }
+.primary, .secondary {
+  display: block; padding: 11px 15px; width: 100%; font: 700 18px/1.3 var(--head);
+  color: #fffce9; border: 1px solid #a68b4f;
+  box-shadow: inset 0 0 0 2px #12130d90;
+  background: linear-gradient(90deg, #2d3025, #5f5130 50%, #2d3025);
+  text-shadow: 1px 2px 3px #050603;
+}
+.secondary { background: #3b3d334d; border-color: #71705f }
+.secondary:hover,.primary:hover { color: #ffe294; border-color: #dac677; background-color: #484731 }
+.portrait { display: block; background: url('/art/faces.webp') no-repeat; background-size: 300% 200%; aspect-ratio: 1 }
+.portraits { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 6px }
+.portraits button { border: 1px solid #626555; opacity: .72 }
+.portraits button:hover,.portraits button[aria-pressed=true] { border-color: var(--gold); opacity: 1 }
+.portraits button[aria-pressed=true] { box-shadow: 0 0 0 1px var(--gold) }
+fieldset,legend { border: 0; padding: 0; margin: 0; min-width: 0 }
+.account, .controls { display: grid; gap: 18px }
+.account label { display: grid; gap: 6px }
+.account p { margin: 0 }
+input:not([type=checkbox],[type=range]) {
+  border: 1px solid #5b5e51; padding: 10px 12px; background: #090b09c7; min-width: 0; width: 100%; color: #faf8ea;
+}
+input:focus { border-color: #ddbd77 }
+input::placeholder { color: #9c9b8e }
+input { accent-color: #d6ba65 }
+.controls label { flex-wrap: wrap }
+.controls span,.help dd { font: 500 14px var(--mono); color: var(--gold) }
+.controls input[type=range] { width: 100% }
+.controls input[type=checkbox] { width: 20px; height: 20px }
+.help dl > div { padding: .6rem 0; border-top: 1px solid #a6a59238 }
+.notice {
+  position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); max-width: 90%;
+  width: max-content; padding: 9px 16px; background: #0c0e0ced; border: 1px solid #807358;
+}
+@media (max-width:520px), (max-height:550px) {
+  dialog { padding: 16px 18px 20px }
+  dialog header { margin-bottom: 14px; padding-bottom: 8px }
+  .account { gap: 12px }
+}
