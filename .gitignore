@@ -1,0 +1,32 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+dist/
+build/
+.cache/
+.vite/
+*.tsbuildinfo
+
+# Test reports and logs
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Local databases and imported source assets
+.local/
+assets/imports/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
