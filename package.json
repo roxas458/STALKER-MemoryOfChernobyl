@@ -1,7 +1,29 @@
 {
   "name": "stalker-moc",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "STALKER-MemoryOfChernobyl (STALKER-MoC) — браузерная MMORPG с постоянным миром.",
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@11.25.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @moc/client build && pnpm start",
+    "start": "node apps/server/src/start.ts",
+    "dev:client": "pnpm --filter @moc/client dev",
+    "dev:server": "node --watch apps/server/src/start.ts",
+    "build": "pnpm typecheck && pnpm --filter @moc/client build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit tests/integration",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12",
+    "ws": "8.23.2"
+  }
 }

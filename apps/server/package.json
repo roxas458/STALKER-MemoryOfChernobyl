@@ -1,0 +1,22 @@
+{
+  "name": "@moc/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/rate-limit": "10.3.0",
+    "@fastify/static": "10.1.12",
+    "@fastify/websocket": "11.3.8",
+    "@moc/dialogues": "workspace:*",
+    "@moc/engine": "workspace:*",
+    "@moc/network": "workspace:*",
+    "@moc/shared": "workspace:*",
+    "@moc/world": "workspace:*",
+    "fastify": "5.12.8",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "@types/ws": "8.18.2"
+  }
+}
