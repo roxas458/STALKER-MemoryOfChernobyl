@@ -38,21 +38,23 @@ export class Walker {
     const length = Math.hypot(axis.x, axis.y)
     a.moving = false
     if (!target && now > this.until) return
-    if (target && length < .01) {
+    if (target && length < 0.01) {
       this.advance()
       return
     }
     if (!length) return
-    const step = Math.min(speed * tickMs / 1000, target ? length : Infinity)
-    const x = a.x + axis.x * step / length
-    const y = a.y + axis.y * step / length
+    const step = Math.min((speed * tickMs) / 1000, target ? length : Infinity)
+    const x = a.x + (axis.x * step) / length
+    const y = a.y + (axis.y * step) / length
     const start = { x: a.x, y: a.y }
-    if (walkable({x,y})) { a.x = x; a.y = y }
-    else if (walkable({x, y: a.y})) a.x = x
-    else if (walkable({x: a.x, y})) a.y = y
-    a.moving = distance(start,a) > .001
+    if (walkable({ x, y })) {
+      a.x = x
+      a.y = y
+    } else if (walkable({ x, y: a.y })) a.x = x
+    else if (walkable({ x: a.x, y })) a.y = y
+    a.moving = distance(start, a) > 0.001
     if (a.moving) a.angle = Math.atan2(a.y - start.y, a.x - start.x)
-    if (target && distance(a,target) < .01) this.advance()
+    if (target && distance(a, target) < 0.01) this.advance()
     else if (target && !a.moving) this.steer()
   }
 

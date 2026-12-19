@@ -14,7 +14,8 @@
     "@moc/shared": "workspace:*",
     "@moc/world": "workspace:*",
     "fastify": "5.12.8",
-    "ws": "8.23.2"
+    "ws": "8.23.2",
+    "@moc/inventory": "workspace:*"
   },
   "devDependencies": {
     "@types/ws": "8.18.2"

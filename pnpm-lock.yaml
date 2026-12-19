@@ -47,6 +47,9 @@ importers:
       '@moc/dialogues':
         specifier: workspace:*
         version: link:../../packages/dialogues
+      '@moc/inventory':
+        specifier: workspace:*
+        version: link:../../packages/inventory
       '@moc/network':
         specifier: workspace:*
         version: link:../../packages/network
@@ -99,6 +102,9 @@ importers:
       '@moc/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@moc/inventory':
+        specifier: workspace:*
+        version: link:../../packages/inventory
       '@moc/network':
         specifier: workspace:*
         version: link:../../packages/network
@@ -134,11 +140,16 @@ importers:
         specifier: workspace:*
         version: link:../world
 
+  packages/inventory: {}
+
   packages/network:
     dependencies:
       '@moc/dialogues':
         specifier: workspace:*
         version: link:../dialogues
+      '@moc/inventory':
+        specifier: workspace:*
+        version: link:../inventory
       '@moc/shared':
         specifier: workspace:*
         version: link:../shared

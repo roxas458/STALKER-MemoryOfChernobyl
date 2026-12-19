@@ -1,0 +1,737 @@
+.inspecting > :not(.overlay, .field),
+.inspecting .tag {
+  visibility: hidden;
+}
+.inspecting .field canvas {
+  filter: sepia(0.88) saturate(1.7) brightness(0.88);
+}
+.inventory {
+  --metals: url('/art/metals.webp');
+  --bag-width: min(94.82dvh, 100vw);
+  --end: calc(clamp(0px, 63.3vw - var(--bag-width)/2, 100vw - var(--bag-width)) + var(--bag-width));
+  --rim: inset 1px 1px 2px #75767277, inset -1px -1px 2px #090a0d, 0 0 0 1px #050506, 0 0 0 2px #4e4e4955;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(var(--end) - 2vw),
+      #090909f9 calc(var(--end) + 2.4vw),
+      #030303
+    ),
+    linear-gradient(#98452d97, #aa422060 65%, #481700a6);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.inventory .rig {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--end) - var(--bag-width));
+  transform: translateY(-50%);
+  width: var(--bag-width);
+  height: min(100dvh, 105.45vw);
+  display: flex;
+  box-shadow:
+    0 0 0.4vw #050608,
+    2.2vw 0 0.2vw #121313e8,
+    2.5vw 0 5px #050506c9;
+  container-type: size;
+  isolation: isolate;
+}
+.rig > section {
+  position: relative;
+  flex: none;
+  width: 50%;
+  padding: 1.4cqw 1.45cqw 1.2cqw;
+  background:
+    linear-gradient(#12131928, #0c0c11ab),
+    var(--metals) 0 0 / 200% 200%;
+  box-shadow:
+    inset 2px 0 2px #60615e77,
+    inset -2px 0 5px #020303,
+    inset 0 0 1.4cqw #070707;
+  display: grid;
+}
+.rig > section::before,
+.rig > section::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  height: 100%;
+  width: 0.56cqw;
+  background: repeating-linear-gradient(#67686777 0 0.09cqw, #070709bb 0.24cqw 0.47cqw);
+}
+.rig > section::before {
+  left: 0.26cqw;
+}
+.rig > section::after {
+  right: 0.26cqw;
+}
+.equipment {
+  grid-template-rows: 51.2% 9.3% 8.6% 6.7% 17.4% 3.2%;
+  row-gap: 0.72%;
+}
+.worn {
+  display: grid;
+  grid-template-columns: 30.3% 34% 30.3%;
+  grid-template-rows: 31.1% 48.5% 16.3%;
+  place-content: space-between;
+}
+.rig .cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  background:
+    linear-gradient(#050505bd, #0e0e0f96),
+    var(--metals) 100% 0 / 205% 205%;
+  box-shadow:
+    var(--rim),
+    inset 0 0 1.4cqw #030303ef;
+  border-radius: 0.36cqw;
+}
+.rig .worn .cell {
+  background:
+    linear-gradient(#07070791, #0d0e10e0),
+    var(--metals) 99% 0 / 203% 200%;
+}
+.worn .slot-sidearm {
+  grid-column: 1;
+  grid-row: 1/4;
+}
+.worn .slot-primary {
+  grid-column: 3;
+  grid-row: 1/4;
+}
+.worn .slot-mask,
+.worn .slot-vest,
+.worn .slot-scanner {
+  grid-column: 2;
+}
+.inventory .loot {
+  display: block;
+  aspect-ratio: 1;
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  flex: none;
+  background: url('/art/items.webp') no-repeat;
+  background-size: 400% 400%;
+  filter: drop-shadow(1px 2px 2px #000b);
+}
+.inventory .loot-pistol {
+  width: 53%;
+  transform: translateX(-4%);
+}
+.inventory .loot-rifle {
+  width: 157%;
+  transform: translateX(-7%);
+}
+.inventory .loot-mask {
+  width: 61%;
+}
+.inventory .loot-vest {
+  width: 104%;
+}
+.inventory .loot-scanner {
+  width: 56%;
+}
+.gauge {
+  display: block;
+  background: #696c5e33;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  mask-image: repeating-linear-gradient(to right, #000 0 0.23cqw, transparent 0.23cqw 0.57cqw);
+}
+.gauge > span {
+  display: block;
+  height: 100%;
+  background: #818b89;
+}
+.worn .gauge {
+  position: absolute;
+  bottom: 0.43cqw;
+  width: 63%;
+  height: 0.75cqw;
+  background: #545650;
+  box-shadow: 0 0 0.25cqw #000;
+}
+.worn .gauge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #181a1966);
+}
+.worn .gauge > span {
+  background: linear-gradient(90deg, #9bce72, #c3da7e);
+}
+.inventory .shortcuts,
+.inventory .artifacts,
+.belt-mini {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.72cqw;
+  margin-top: 0.56cqw;
+}
+.inventory .shortcuts .cell {
+  background:
+    linear-gradient(#121316bb, #131315aa),
+    var(--metals) right top/201% 200%;
+}
+.shortcuts .cell .loot {
+  width: 69%;
+}
+.spent .loot {
+  opacity: 0.5;
+}
+.inventory .hotkey,
+.inventory .count {
+  color: #ece5c9;
+  position: absolute;
+  text-shadow: 0 1px 2px #050503;
+  pointer-events: none;
+  font: 500 1.51cqw/1.26 var(--mono);
+  padding: 0 0.53cqw;
+  background: #252e15af;
+  border-radius: 0.23cqw;
+  top: 0.3cqw;
+  left: 0.14cqw;
+  box-shadow: inset 0 0 0.19cqw #67705760;
+}
+.inventory .hotkey {
+  top: auto;
+  bottom: 0.05cqw;
+  background: #121e1fbc;
+  color: #e7e9e2;
+}
+.inventory .artifacts {
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 0.59cqw;
+}
+.artifacts .cell {
+  background:
+    linear-gradient(#1420227a, #12161aad),
+    var(--metals) 0 100%/200% 200%;
+}
+.artifacts .locked {
+  pointer-events: none;
+  background:
+    linear-gradient(#101015cd, #101015d9),
+    var(--metals) 0 0/201% 201%;
+  color: #363532;
+  overflow: hidden;
+}
+.artifacts .locked svg {
+  width: 54%;
+  height: auto;
+  opacity: 0.63;
+}
+.vitals {
+  display: flex;
+  align-items: flex-end;
+  padding-top: 0.35cqw;
+  gap: 0.77cqw;
+  border-top: 1px solid #6766584a;
+}
+.vitals > .gauge {
+  flex: 1;
+  height: 2.1cqw;
+  background: #474941;
+  margin: 0.64cqw;
+}
+.vitals .gauge > span {
+  background: linear-gradient(#6f1010, #c22626 54%, #721515);
+}
+.vitals > span:not(.gauge) {
+  display: grid;
+  place-items: center;
+  width: 6.16cqw;
+  height: 6.16cqw;
+  border-radius: 50%;
+  color: #100f10;
+  background: radial-gradient(#393936, #141414 66%);
+  box-shadow:
+    inset 0.13cqw 0.1cqw 0.5cqw #010101,
+    0.12cqw 0.1cqw 0.15cqw #7b7b7470;
+}
+.vitals svg {
+  width: 68%;
+  height: auto;
+}
+.lcd {
+  background:
+    linear-gradient(100deg, #262a2e8a, #13161a9a),
+    var(--metals) 0 100%/202% 201%;
+  box-shadow:
+    var(--rim),
+    inset 0 0 1.2cqw #050807;
+}
+.resistance {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 1.75cqw 1.2cqw;
+  gap: 1.05cqw 1.15cqw;
+  border-radius: 0.59cqw;
+}
+.resistance > div {
+  display: flex;
+  gap: 0.51cqw;
+  align-items: center;
+  overflow: hidden;
+}
+.resistance svg {
+  width: 2.45cqw;
+  height: 2.45cqw;
+  color: #8e9490;
+  opacity: 0.78;
+}
+.resistance .gauge {
+  flex: 1;
+  height: 2.32cqw;
+}
+.exit-pack {
+  color: #e9dfc6;
+  font: 700 2.06cqw/1 var(--head);
+  letter-spacing: 0.025em;
+  text-shadow: 1px 1px 2px black;
+  background:
+    linear-gradient(#79797970, #43474caa),
+    var(--metals) 0 0/200% 230%;
+  box-shadow: var(--rim);
+}
+.exit-pack:hover {
+  color: #ffe387;
+  filter: brightness(1.25);
+}
+.rig .storage {
+  padding-left: 1.9cqw;
+  grid-template-rows: 12% 1fr 3.8%;
+  gap: 1.2cqw;
+}
+.identity {
+  display: grid;
+  grid-template-columns: 1fr 39%;
+  grid-template-rows: 1fr 31%;
+  gap: 0.6cqw;
+}
+.passport {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 0 1cqw 0.7cqw;
+  font-size: 2cqw;
+  min-width: 0;
+  line-height: 1.23;
+}
+.passport span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.passport small {
+  color: #868584;
+  font-size: 1.67cqw;
+}
+.picture {
+  grid-area: 1/2/3/3;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--rim);
+}
+.picture .portrait {
+  position: absolute;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-46%);
+  filter: sepia(0.33) contrast(0.97) saturate(0.72);
+}
+.picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#15141136 0 1px, transparent 1px 3px);
+}
+.balance,
+.mass {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.75cqw;
+  font: 700 2.08cqw var(--head);
+  color: #f5f4ed;
+}
+.balance small,
+.mass small {
+  align-self: start;
+  font: 500 0.9cqw var(--mono);
+  color: #959c9080;
+}
+.storage .well {
+  min-height: 0;
+  margin: 0.15cqw;
+  padding: 1.4cqw 3.3cqw 3.3cqw 0.42cqw;
+  position: relative;
+  border: 0.22cqw solid #232421;
+  box-shadow:
+    0 0 0 0.22cqw #040403,
+    inset 0 0 0.7cqw #010101;
+  background:
+    linear-gradient(#18191970, #14151485),
+    var(--metals) right top/202% 201%;
+}
+.grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: calc(100% / 14);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  border: 0.08cqw solid #343432;
+}
+.well .scroll-rail {
+  top: 1.4cqw;
+  bottom: 3.3cqw;
+  right: 0.3cqw;
+  width: 2.26cqw;
+}
+.grid-cell {
+  border: solid #6b6d6857;
+  border-width: 0 1px 1px 0;
+  min-height: 0;
+}
+.grid-cell:hover {
+  background: #ffdf9340;
+}
+.grid .storage-item {
+  z-index: 1;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.grid .loot {
+  width: 103%;
+}
+.grid .loot-grenade {
+  width: 67%;
+}
+.grid .loot-rounds {
+  width: 90%;
+  transform: scaleY(0.63);
+}
+.grid .loot-rifle {
+  width: 142%;
+}
+.grid .loot-pistol {
+  width: 103%;
+}
+.grid .loot-bread,
+.grid .loot-sausage,
+.grid .loot-bandage {
+  width: 92%;
+}
+.rig .cell:hover,
+.rig .cell.chosen,
+.rig .destination {
+  box-shadow:
+    inset 0 0 1.3cqw #d9b05666,
+    inset 0 0 0 1px #b1aa7ba1;
+}
+.rig .destination {
+  outline: 1px solid #d5cc9d;
+  outline-offset: -2px;
+}
+.storage .mass {
+  text-align: right;
+  color: #9a9992;
+  font:
+    400 1.65cqw 'IBM Plex Sans',
+    sans-serif;
+  letter-spacing: 0.04em;
+  padding-right: 1.85cqw;
+}
+.mass strong {
+  font-weight: 400;
+  color: #ecede4;
+}
+.belt-mini {
+  position: absolute;
+  bottom: 1.2dvh;
+  left: 1.6vw;
+  width: 27dvh;
+  height: 6.3dvh;
+  gap: 1dvh;
+  container-type: inline-size;
+}
+.belt-mini .cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.belt-mini .count,
+.belt-mini .hotkey {
+  font-size: 1.5dvh;
+  padding: 0 0.74dvh;
+  box-shadow: 0 0 0.23dvh #000b;
+}
+.belt-mini .count {
+  background: #1b2c13cf;
+}
+.belt-mini .hotkey {
+  background: #112327e6;
+  right: 0.3dvh;
+  left: auto;
+}
+.radar {
+  position: absolute;
+  top: -0.4dvh;
+  left: 3vw;
+  width: 30dvh;
+  height: 30dvh;
+  container-type: size;
+}
+.radar > div {
+  position: absolute;
+  inset: 11% 13% 11% 9%;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    linear-gradient(#4b3b3691, #69574171),
+    #26231f url('/art/crossing.webp') no-repeat;
+  filter: grayscale(0.43) sepia(0.35) brightness(0.87);
+}
+.radar i {
+  position: absolute;
+  width: 3%;
+  aspect-ratio: 1;
+  background: #ffdf6e;
+  box-shadow: 0 0 0 0.5cqw #291d10;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.hazard {
+  position: absolute;
+  top: 101%;
+  left: 23%;
+  width: 17%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #1e1b14;
+}
+.hazard,
+.hazard::before {
+  clip-path: polygon(50% 0, 100% 94%, 0 94%);
+  background: #171812;
+}
+.hazard::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  background: linear-gradient(#ffec6e, #d19711 90%);
+}
+.hazard svg {
+  position: relative;
+  width: 43%;
+  height: auto;
+  margin-top: 23%;
+}
+.radar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('/art/bezel.webp') center / contain;
+}
+.radar .dial {
+  position: absolute;
+  width: 23%;
+  height: 23%;
+  left: 2%;
+  top: 1%;
+  background: radial-gradient(#3d5354, #0d1114);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1.6cqw #202522,
+    0 0 0 0.65cqw #565551,
+    0 1cqw 1cqw black;
+}
+.radar .needle {
+  position: absolute;
+  left: 7.8%;
+  top: 11%;
+  width: 12%;
+  height: 3.3%;
+  background: linear-gradient(90deg, #8392dd 40%, transparent 40% 60%, #bb3333 60%);
+  clip-path: polygon(0 50%, 35% 0, 35% 50%, 65% 50%, 65% 0, 100% 50%, 65% 100%, 65% 50%, 35% 50%, 35% 100%);
+}
+.sight {
+  position: absolute;
+  left: 48%;
+  top: 49%;
+  transform: translate(-50%, -50%);
+  font-size: 9cqw;
+  color: #eadbca;
+}
+.radar time {
+  position: absolute;
+  z-index: 1;
+  bottom: 8%;
+  left: 3%;
+  padding: 0 2.6cqw;
+  font-size: 5.7cqw;
+  color: #d5a440;
+  background: #192626df;
+  border: 1cqw ridge #484945;
+  border-radius: 1.5cqw;
+}
+.ghost {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 9dvh;
+  height: 9dvh;
+  z-index: 5;
+  opacity: 0.85;
+}
+.details,
+.pack-note {
+  position: absolute;
+  left: 3vw;
+  top: 38%;
+  width: min(26vw, 310px);
+  padding: 16px;
+  z-index: 4;
+  font-size: 15px;
+  cursor: var(--mouse);
+}
+.details .icon {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+.details h3 {
+  margin: 0 25px 6px 0;
+}
+.details p {
+  margin: 8px 0 12px;
+}
+.details .secondary {
+  font-size: 16px;
+}
+.details > div {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+.details > div button {
+  flex: 1;
+  border: 1px solid #706d5e;
+  padding: 4px;
+  font-family: var(--mono);
+}
+.pack-note {
+  background: #11130fd9;
+  left: 2vw;
+  text-align: center;
+  top: auto;
+  bottom: 12%;
+  color: var(--gold);
+}
+.pocket-tabs {
+  display: none;
+}
+@media (max-aspect-ratio: 3/2) {
+  .inventory {
+    --end: 99vw;
+  }
+  .details {
+    left: 1vw;
+    width: min(33vw, 280px);
+  }
+  .pack-note {
+    width: max-content;
+    max-width: 80vw;
+  }
+}
+@media (max-aspect-ratio: 13/10) {
+  .radar,
+  .belt-mini {
+    display: none;
+  }
+  .details {
+    width: min(76vw, 310px);
+    top: auto;
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .inventory {
+    --bag-width: min(197vw, 89dvh);
+    background: #10110f;
+  }
+  .inventory .rig {
+    width: var(--bag-width);
+    height: min(207.8vw, 93dvh);
+    left: 50%;
+    top: 53.4%;
+    transform: translate(-25%, -50%);
+  }
+  .inventory.show-bag .rig {
+    transform: translate(-75%, -50%);
+  }
+  .inventory.show-bag .equipment,
+  .inventory:not(.show-bag) .storage {
+    visibility: hidden;
+  }
+  .pocket-tabs {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6.7dvh;
+    display: flex;
+    z-index: 1;
+    align-items: center;
+    justify-content: space-around;
+    gap: 5px;
+    font: 700 17px var(--head);
+    background: #10110f;
+  }
+  .pocket-tabs button {
+    padding: 5px 9px;
+  }
+  .pocket-tabs [aria-pressed='true'] {
+    color: var(--gold);
+  }
+  .grid .count {
+    font-size: max(11px, 1.51cqw);
+  }
+  .inventory .details {
+    left: 50%;
+    top: auto;
+    bottom: 7%;
+    max-height: 61dvh;
+    overflow: auto;
+  }
+  .details p {
+    margin: 4px 0;
+  }
+  .pack-note {
+    bottom: 7%;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .inventory .details {
+    top: auto;
+    bottom: 5%;
+    max-height: 85dvh;
+    overflow: auto;
+  }
+}

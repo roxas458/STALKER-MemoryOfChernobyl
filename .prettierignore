@@ -1,0 +1,6 @@
+dist/
+test-results/
+playwright-report/
+.local/
+pnpm-lock.yaml
+apps/client/public/

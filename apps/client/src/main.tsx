@@ -18,10 +18,31 @@ function App() {
   const [settings, change] = useState(preferences)
   useEffect(() => applySettings(settings), [settings])
   const options = { settings, change }
-  if (!player) return <Menu {...options} error={error} enter={p => {setError(''); setPlayer(p)}}/>
-  return <Suspense fallback={<div className="waiting">Настройка частоты…</div>}>
-    <Game {...options} player={player} exit={(notice = '') => { setError(notice); setPlayer(undefined) }}/>
-  </Suspense>
+  if (!player)
+    return (
+      <Menu
+        {...options}
+        error={error}
+        enter={(p) => {
+          setError('')
+          setPlayer(p)
+        }}
+      />
+    )
+  return (
+    <Suspense fallback={<div className="waiting">Настройка частоты…</div>}>
+      <Game
+        {...options}
+        player={player}
+        exit={(notice = '') => {
+          setError(notice)
+          setPlayer(undefined)
+        }}
+      />
+    </Suspense>
+  )
 }
-document.addEventListener('click', e => { if ((e.target as HTMLElement).closest('button')) click() })
-createRoot(document.getElementById('root')!).render(<App/>)
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('button')) click()
+})
+createRoot(document.getElementById('root')!).render(<App />)

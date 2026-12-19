@@ -7,6 +7,7 @@
   "dependencies": {
     "@moc/shared": "workspace:*",
     "@moc/dialogues": "workspace:*",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@moc/inventory": "workspace:*"
   }
 }

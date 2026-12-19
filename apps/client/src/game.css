@@ -1,122 +1,396 @@
-.game { position: relative; height: 100dvh; overflow: hidden; background: #131511; user-select: none }
-.field,.shade { position: absolute; inset: 0 }
-.field { isolation: isolate; overflow: hidden; touch-action: none; background: #12160e }
+.game {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: #131511;
+  user-select: none;
+}
+.field,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+.field {
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  background: #12160e;
+}
 .field canvas {
-  display: block; position: absolute; inset: 0;
-  filter: saturate(.83) brightness(var(--brightness,1)); cursor: crosshair;
+  display: block;
+  position: absolute;
+  inset: 0;
+  filter: saturate(0.83) brightness(var(--brightness, 1));
+  cursor: crosshair;
 }
 .shade {
-  pointer-events: none; box-shadow: inset 0 0 9vmax #1612098c;
+  pointer-events: none;
+  box-shadow: inset 0 0 9vmax #1612098c;
   background: linear-gradient(#0e141450, transparent 20%, transparent 76%, #100f0a52);
 }
 .tag {
-  position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none;
-  padding: 2px 6px; background: #080a0aba;
-  color: #b6d7cd; text-shadow: 1px 1px 1px #000; font: 500 13px/1.35 var(--mono);
-  white-space: nowrap; border-bottom: 1px solid currentColor;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  padding: 2px 6px;
+  background: #080a0aba;
+  color: #b6d7cd;
+  text-shadow: 1px 1px 1px #000;
+  font: 500 13px/1.35 var(--mono);
+  white-space: nowrap;
+  border-bottom: 1px solid currentColor;
 }
-.tag:disabled { opacity: 1 }
-.tag.self { color: #ffe294 }
-.tag.npc { color: #fffcf1; pointer-events: auto; cursor: var(--mouse) }
-.tag.npc::before { content: ''; display: inline-block; width: 7px; height: 7px; transform: rotate(45deg); margin: 0 7px 1px 1px; background: #d3ca99 }
-.tag.target::before { background: #ffce58; box-shadow: 0 0 7px #ff9400 }
-.tag.npc:hover { color: var(--gold) }
-.hud, .hud-actions, .bio, .talk, .chatbtn { position: absolute; display: flex; gap: 8px; align-items: center }
-.hud { top: 20px; left: 20px; flex-direction: column; align-items: stretch }
-.hud-actions { top: 20px; right: 20px }
-.hud b, .bio b { display: block; font: 700 20px/1.25 var(--head); letter-spacing: .025em }
-.hud small, .bio small { display: flex; align-items: center; gap: 6px; font: 500 12px/1.4 var(--mono); color: #d0cfc0; padding-top: 5px }
-.location, .mission {
-  padding: 9px 22px 9px 10px; text-align: left; display: flex; gap: 14px; align-items: center;
-  background: linear-gradient(90deg, #121710ed 70%, #151912a8); border-inline-start: 2px solid #797b62;
-  box-shadow: 0 2px 6px #0004; text-shadow: 0 1px 3px #000;
+.tag:disabled {
+  opacity: 1;
 }
-.location { width: fit-content }
+.tag.self {
+  color: #ffe294;
+}
+.tag.npc {
+  color: #fffcf1;
+  pointer-events: auto;
+  cursor: var(--mouse);
+}
+.tag.npc::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  margin: 0 7px 1px 1px;
+  background: #d3ca99;
+}
+.tag.target::before {
+  background: #ffce58;
+  box-shadow: 0 0 7px #ff9400;
+}
+.tag.npc:hover {
+  color: var(--gold);
+}
+.hud,
+.hud-actions,
+.bio,
+.talk,
+.chatbtn {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.hud {
+  top: 20px;
+  left: 20px;
+  flex-direction: column;
+  align-items: stretch;
+}
+.hud-actions {
+  top: 20px;
+  right: 20px;
+}
+.hud b,
+.bio b {
+  display: block;
+  font: 700 20px/1.25 var(--head);
+  letter-spacing: 0.025em;
+}
+.hud small,
+.bio small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px/1.4 var(--mono);
+  color: #d0cfc0;
+  padding-top: 5px;
+}
+.location,
+.mission {
+  padding: 9px 22px 9px 10px;
+  text-align: left;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: linear-gradient(90deg, #121710ed 70%, #151912a8);
+  border-inline-start: 2px solid #797b62;
+  box-shadow: 0 2px 6px #0004;
+  text-shadow: 0 1px 3px #000;
+}
+.location {
+  width: fit-content;
+}
 .minimap {
-  position: relative; width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
-  background: linear-gradient(#171b1655,#12171155), url('/art/crossing.webp') center / 100% 100%;
-  border: 2px solid #aaa88a; box-shadow: inset 0 0 12px 4px #000a, 0 0 0 3px #000a;
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    linear-gradient(#171b1655, #12171155),
+    url('/art/crossing.webp') center / 100% 100%;
+  border: 2px solid #aaa88a;
+  box-shadow:
+    inset 0 0 12px 4px #000a,
+    0 0 0 3px #000a;
 }
-.minimap i,.atlas i {
-  display: block; position: absolute; transform: translate(-50%,-50%); background: #dfffeb;
-  width: 8px; height: 8px; border-radius: 100%; box-shadow: 0 0 0 2px #121708aa, 0 0 7px #000;
+.minimap i,
+.atlas i {
+  display: block;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #dfffeb;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  box-shadow:
+    0 0 0 2px #121708aa,
+    0 0 7px #000;
 }
-.minimap i,.atlas .you { background: #ffd762 }
-.mission { max-width: 290px; border-color: var(--gold); color: var(--gold); gap: 10px }
-.mission b { font-size: 17px }
-.mission small { color: #f0ecdd; line-height: 1.45; padding-top: 2px }
-.mission svg { flex: 0 0 20px }
+.minimap i,
+.atlas .you {
+  background: #ffd762;
+}
+.mission {
+  max-width: 290px;
+  border-color: var(--gold);
+  color: var(--gold);
+  gap: 10px;
+}
+.mission b {
+  font-size: 17px;
+}
+.mission small {
+  color: #f0ecdd;
+  line-height: 1.45;
+  padding-top: 2px;
+}
+.mission svg {
+  flex: 0 0 20px;
+}
 .tool {
-  width: 46px; height: 46px; display: grid; place-items: center;
-  box-shadow: 0 2px 7px #0007, inset 0 0 0 2px #0007; color: #eee9ce;
-  background: #181d16e8; border: 1px solid #a69e81;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 2px 7px #0007,
+    inset 0 0 0 2px #0007;
+  color: #eee9ce;
+  background: #181d16e8;
+  border: 1px solid #a69e81;
 }
-.tool svg { width: 22px }
-.chatbtn { bottom: 20px; right: 20px }
-.unread::after { position: absolute; content: ''; width: 9px; height: 9px; border-radius: 100%; background: var(--gold); top: 4px; right: 4px }
-.bio { bottom: 20px; left: 20px; padding: 8px 20px 8px 8px; gap: 12px }
-.bio .portrait { width: 62px; border: 1px solid #99885d }
-.bio b { max-width: 24vw; text-overflow: ellipsis; overflow: hidden; font-size: 17px }
-.bio small { color: #ceb472 }
+.tool svg {
+  width: 22px;
+}
+.chatbtn {
+  bottom: 20px;
+  right: 20px;
+}
+.unread::after {
+  position: absolute;
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+  background: var(--gold);
+  top: 4px;
+  right: 4px;
+}
+.bio {
+  bottom: 20px;
+  left: 20px;
+  padding: 8px 20px 8px 8px;
+  gap: 12px;
+}
+.bio .portrait {
+  width: 62px;
+  border: 1px solid #99885d;
+}
+.bio b {
+  max-width: 24vw;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 17px;
+}
+.bio small {
+  color: #ceb472;
+}
 .talk {
-  background: #121511ec; padding: 9px 18px 9px 10px; bottom: 45px; left: 50%; transform: translateX(-50%);
-  color: #ede5cd; font: 700 16px var(--head); letter-spacing: .04em; border: 1px solid #bcaa72;
-  box-shadow: inset 0 0 0 2px #10120e, 0 4px 20px #0005;
+  background: #121511ec;
+  padding: 9px 18px 9px 10px;
+  bottom: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ede5cd;
+  font: 700 16px var(--head);
+  letter-spacing: 0.04em;
+  border: 1px solid #bcaa72;
+  box-shadow:
+    inset 0 0 0 2px #10120e,
+    0 4px 20px #0005;
 }
-kbd { padding: 2px 8px; background: #dfc483; color: #171913; font: 500 14px var(--mono) }
-.tool:hover,.talk:hover,.location:hover,.mission:hover { color: #ffdf8d; border-color: #efc765 }
-.game .notice { bottom: 22% }
-.lost { position: absolute; inset: 0; background: #050706ab; display: grid; place-items: center; font-family: var(--mono) }
-.map { width: min(94vw, 94vh, 960px) }
+kbd {
+  padding: 2px 8px;
+  background: #dfc483;
+  color: #171913;
+  font: 500 14px var(--mono);
+}
+.tool:hover,
+.talk:hover,
+.location:hover,
+.mission:hover {
+  color: #ffdf8d;
+  border-color: #efc765;
+}
+.game .notice {
+  bottom: 22%;
+}
+.lost {
+  position: absolute;
+  inset: 0;
+  background: #050706ab;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+}
+.map {
+  width: min(94vw, 94vh, 960px);
+}
 .atlas {
-  position: relative; aspect-ratio: 1.5; cursor: crosshair; border: 1px solid #827450;
+  position: relative;
+  aspect-ratio: 1.5;
+  cursor: crosshair;
+  border: 1px solid #827450;
   background: url('/art/crossing.webp') center/cover;
 }
 .atlas button {
-  position: absolute; transform: translate(-50%,-110%); padding: 5px 8px; color: #ffdf8d; background: #11130d;
-  border: 1px solid #dfbf77; font-family: var(--head);
+  position: absolute;
+  transform: translate(-50%, -110%);
+  padding: 5px 8px;
+  color: #ffdf8d;
+  background: #11130d;
+  border: 1px solid #dfbf77;
+  font-family: var(--head);
 }
-.map p,.list p { margin: 8px 0 0; font-size: .88rem }
-.list { display: grid; gap: 10px }
-.speech { margin: auto auto 5vh; width: min(92vw,650px) }
-.speech::backdrop { background: #06080545 }
-.line { display:flex; gap: 18px; align-items: start; margin-bottom: 18px }
-.line strong,.chatlog strong { color: var(--gold); font: 500 14px var(--mono) }
-.line p { margin: 6px 0 }
-.line .portrait { width: min(23vw,124px); flex-shrink: 0; border: 1px solid #a7a084 }
-.answer {
-  width: 100%; display: block; text-align: left; line-height: 1.35; padding: .68rem;
-  color: #f4e3b2; border-top: 1px solid #716e58a3;
+.map p,
+.list p {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
 }
-.answer::before { content: ''; display: inline-block; width: 5px; height: 5px; border: solid #c4a655; border-width: 1px 1px 0 0; transform: translateY(-2px) rotate(45deg); margin-right: 12px }
-.answer:hover { background: #c6b96a14; color: #fffddf }
-.answer.leave { color: #bfbbae }
-.chatlog { max-height: 40dvh; overflow-y: auto; overflow-wrap: anywhere; user-select: text }
-.chatlog p { margin: 0 0 .8rem }
-.chat form { margin-top: 10px; display:flex; align-items: center; gap: .5rem }
-@media (max-width:740px), (max-height:590px) {
-  .hud { left: 10px; top: 10px; gap: 6px }
-  .hud-actions { right: 10px; top: 10px; gap: 5px }
-  .tool { width: 39px; height: 39px }
-  .tool svg { width: 19px }
-  .location { padding: 5px 14px 5px 6px; gap: 8px }
-  .location b { font-size: 16px }
-  .minimap { width: 44px; height: 44px }
-  .mission { padding: 6px; max-width: 193px; gap: 5px }
-  .mission b { font-size: 14px }
-  .mission small, .location small,.bio small { font-size: 10px; padding-top: 2px }
-  .bio { left: 10px; bottom: 10px; padding: 6px 10px 6px 6px; gap: 7px }
-  .bio .portrait { width: 40px }
-  .bio b { font-size: 14px; max-width: 29vw }
-  .talk { bottom: 84px; padding: 9px 15px; white-space: nowrap }
-  .chatbtn { right: 10px; bottom: 10px }
-  .tag { font-size: 11px }
-  .speech { margin: auto auto 2vh; max-height: 95dvh }
+.list {
+  display: grid;
+  gap: 10px;
 }
-@media (max-height:500px) {
-  .talk { bottom: 16px }
-  .minimap, .location, .bio { display: none }
-  .mission { max-width: 235px }
-  .speech .portrait { width: 65px }
-  .line { margin-bottom: 4px }
+.chatlog {
+  max-height: 40dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.chatlog p {
+  margin: 0 0 0.8rem;
+}
+.chat form {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (max-width: 740px), (max-height: 590px) {
+  .hud {
+    left: 10px;
+    top: 10px;
+    gap: 6px;
+  }
+  .hud-actions {
+    right: 10px;
+    top: 10px;
+    gap: 5px;
+  }
+  .tool {
+    width: 39px;
+    height: 39px;
+  }
+  .tool svg {
+    width: 19px;
+  }
+  .location {
+    padding: 5px 14px 5px 6px;
+    gap: 8px;
+  }
+  .location b {
+    font-size: 15px;
+  }
+  .minimap {
+    width: 44px;
+    height: 44px;
+  }
+  .mission {
+    padding: 6px;
+    max-width: 193px;
+    gap: 5px;
+  }
+  .mission b {
+    font-size: 14px;
+  }
+  .mission small,
+  .location small,
+  .bio small {
+    font-size: 10px;
+    padding-top: 2px;
+  }
+  .bio {
+    left: 10px;
+    bottom: 10px;
+    padding: 6px 10px 6px 6px;
+    gap: 7px;
+  }
+  .bio .portrait {
+    width: 40px;
+  }
+  .bio b {
+    font-size: 14px;
+    max-width: 29vw;
+  }
+  .talk {
+    bottom: 84px;
+    padding: 9px 15px;
+    white-space: nowrap;
+  }
+  .chatbtn {
+    right: 10px;
+    bottom: 10px;
+  }
+  .tag {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .hud .minimap {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .talk {
+    bottom: 16px;
+  }
+  .minimap,
+  .location,
+  .bio {
+    display: none;
+  }
+  .mission {
+    max-width: 235px;
+  }
+}
+.open-pack {
+  position: absolute;
+  bottom: 20px;
+  right: 75px;
+}
+@media (max-width: 740px), (max-height: 590px) {
+  .open-pack {
+    bottom: 10px;
+    right: 56px;
+  }
 }

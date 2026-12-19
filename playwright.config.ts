@@ -7,12 +7,14 @@ export default defineConfig({
   workers: 1,
   expect: { timeout: 15000 },
   use: {
-    baseURL, actionTimeout: 15000, screenshot:'only-on-failure',
+    baseURL,
+    actionTimeout: 15000,
+    screenshot: 'only-on-failure',
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
     command: 'node apps/server/src/start.ts',
-    env: { HOST:'127.0.0.1', PORT:'3917', MOC_DB:':memory:' },
+    env: { HOST: '127.0.0.1', PORT: '3917', MOC_DB: ':memory:' },
     url: baseURL + '/api/session',
     reuseExistingServer: false,
   },

@@ -8,5 +8,5 @@ export type ChatLine = { author: string; text: string; time: number }
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 export const portraits = [0, 1, 2, 5] as const
-export const protocolVersion = 1
+export const protocolVersion = 2
 export const maxPlayers = 32

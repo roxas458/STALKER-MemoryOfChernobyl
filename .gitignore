@@ -30,3 +30,7 @@ assets/imports/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Alternate SQLite paths and journal files
+*.sqlite
+*.sqlite-*
