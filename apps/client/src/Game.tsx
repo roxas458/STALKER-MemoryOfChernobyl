@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Backpack, BookOpen, Map as MapIcon, Menu, MessageSquare, Radio, Send, Users } from 'lucide-react'
+import { Send } from 'lucide-react'
+import { Hud } from './hud/Hud.tsx'
 import { nearby, npcs, npcIds, width, height } from '@moc/world'
 import { tasks } from '@moc/dialogues'
 import type { Actor, NpcId, Point, Profile } from '@moc/shared'
@@ -130,7 +131,7 @@ export default function Game({
     if (code === 'Enter') show('chat')
   })
 
-  if (!frame || !self) return <div className="waiting">Установка связи…</div>
+  if (!frame || !self || !pack) return <div className="waiting">Установка связи…</div>
   const task = tasks[frame.stage]
   const close = () => show(panel === 'help' || panel === 'settings' ? 'pause' : undefined)
   return (
@@ -144,65 +145,20 @@ export default function Game({
         interact={interact}
       />
       <div className="shade" />
-      <section className="hud">
-        <button className="location" onClick={() => show('map')} aria-label="Карта">
-          <span className="minimap">
-            <i style={position(self)} />
-          </span>
-          <span>
-            <b>Кордон · Переправа</b>
-            <small>
-              <Users size={14} /> В сети · {frame.actors.length}
-            </small>
-          </span>
-        </button>
-        <button className="mission" onClick={() => show('diary')}>
-          <Radio size={19} />
-          <span>
-            <b>Три коротких</b>
-            <small>{task.text}</small>
-          </span>
-        </button>
-      </section>
-      <button
-        className="tool open-pack"
-        aria-label="Инвентарь"
-        title="Инвентарь · I"
-        onClick={() => equip(true)}
-      >
-        <Backpack />
-      </button>
-      <div className="hud-actions">
-        <button className="tool" aria-label="Карта местности" title="Карта · M" onClick={() => show('map')}>
-          <MapIcon />
-        </button>
-        <button className="tool" aria-label="Дневник" title="Дневник · J" onClick={() => show('diary')}>
-          <BookOpen />
-        </button>
-        <button className="tool" aria-label="Меню игры" title="Меню · Esc" onClick={() => show('pause')}>
-          <Menu />
-        </button>
-      </div>
-      <section className="bio metal">
-        <Portrait index={player.portrait} />
-        <span>
-          <b>{player.name}</b>
-          <small>{frame.stage === 'complete' ? 'Связной' : 'Новичок'}</small>
-        </span>
-      </section>
+      <Hud
+        self={self}
+        frame={frame}
+        pack={pack}
+        unread={unread}
+        show={show}
+        openPack={() => equip(true)}
+        use={(item) => send({ type: 'pack', item, target: 'use' })}
+      />
       {near && !panel && !dialogue && (
         <button className="talk" onClick={() => interact(near)}>
           <kbd>E</kbd> Поговорить · {npcs[near].name}
         </button>
       )}
-      <button
-        className={'tool chatbtn' + (unread ? ' unread' : '')}
-        title="Чат · Enter"
-        aria-label="Чат"
-        onClick={() => show('chat')}
-      >
-        <MessageSquare />
-      </button>
       {notice && (
         <div className="notice" role="status">
           {notice}
@@ -239,13 +195,27 @@ export default function Game({
               <button className="secondary" onClick={() => exit()}>
                 В главное меню
               </button>
-              <p>Пока меню открыто, мир продолжает жить. Прогресс сохраняется автоматически.</p>
+              <p>
+                Нажми на радар для карты, на коробку патронов для инвентаря. Кнопки дневника и чата рядом со
+                счётчиком.
+              </p>
+              <p>Прогресс сохраняется автоматически.</p>
             </div>
           )}
           {panel === 'settings' && <Options value={settings} change={change} />}
           {panel === 'help' && <Help />}
           {panel === 'diary' && (
             <>
+              <div className="identity-strip">
+                <Portrait index={player.portrait} />
+                <div>
+                  <b>{player.name}</b>
+                  <small>{frame.stage === 'complete' ? 'Связной' : 'Новичок'}</small>
+                </div>
+                <span>
+                  Кордон · Переправа<small>В сети · {frame.actors.length}</small>
+                </span>
+              </div>
               <h3>Три коротких</h3>
               <p>{task.text}</p>
               <p>
@@ -260,7 +230,7 @@ export default function Game({
                   Идти к цели
                 </button>
               ) : (
-                <strong>Задание выполнено · Звание «Связной»</strong>
+                <strong>Задание выполнено · 350 RU, антирад и артефакт «Огонёк»</strong>
               )}
             </>
           )}

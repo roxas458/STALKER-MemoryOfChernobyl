@@ -18,7 +18,7 @@ import {
 } from '@moc/inventory'
 import type { Actor } from '@moc/shared'
 import { ScrollRail } from '../ScrollRail.tsx'
-import { width, height, npcIds, npcs } from '@moc/world'
+import { ItemArt, Radar, QuickBelt, digits, Gauge } from '../hud/Instruments.tsx'
 import { Overlay, Portrait } from '../common.tsx'
 import './inventory.css'
 
@@ -33,73 +33,6 @@ type Target = PackCommand['target']
 const icons = [Radiation, Radio, Biohazard, Wind, Zap, Shield, Flame, Footprints]
 const stats = ['Радиация', 'Пси-воздействие', 'Химия', 'Удар', 'Электричество', 'Броня', 'Жар', 'Защита ног']
 const kg = (grams: number) => (grams / 1000).toFixed(1)
-const digits = (item: Item, count: number) => (item === 'rounds' || item === 'shells' ? '' : 'x') + count
-
-export function ItemArt({ item }: { item: Item }) {
-  const pos = catalog[item].icon
-  return (
-    <i
-      className={'loot loot-' + item}
-      aria-hidden
-      style={{ backgroundPosition: ((pos % 4) * 100) / 3 + '% ' + (Math.floor(pos / 4) * 100) / 3 + '%' }}
-    />
-  )
-}
-
-function Radar({ player, radiation }: { player: Actor; radiation: number }) {
-  const span = 316
-  const offset = (coordinate: number, size: number) => ((coordinate - span / 2) * 100) / (size - span) + '%'
-  const relative = (delta: number) => 50 + (delta * 100) / span + '%'
-  const [now, setNow] = useState(new Date())
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 15000)
-    return () => clearInterval(interval)
-  }, [])
-  return (
-    <section className="radar" aria-label="Мини-карта">
-      <div
-        style={{
-          backgroundSize: '100% 100%, ' + (width * 100) / span + '% auto',
-          backgroundPosition: 'center, ' + offset(player.x, width) + ' ' + offset(player.y, height),
-        }}
-      >
-        {npcIds.map((id) => (
-          <i
-            key={id}
-            style={{ left: relative(npcs[id].x - player.x), top: relative(npcs[id].y - player.y) }}
-            title={npcs[id].name}
-          />
-        ))}
-      </div>
-      <span className="dial" />
-      <span className="needle" style={{ transform: 'rotate(' + player.angle + 'rad)' }} />
-      <span className="sight">◎</span>
-      <time>{now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</time>
-      {radiation > 0 && (
-        <span className="hazard" title={'Облучение · ' + radiation + '%'}>
-          <Radiation fill="currentColor" />
-        </span>
-      )}
-    </section>
-  )
-}
-
-function Gauge({ value, label }: { value: number; label: string }) {
-  return (
-    <span
-      className="gauge"
-      title={label + ' · ' + value + '%'}
-      role="meter"
-      aria-valuenow={value}
-      aria-label={label}
-      aria-valuemax={100}
-      aria-valuemin={0}
-    >
-      <span style={{ width: value + '%' }} />
-    </span>
-  )
-}
-
 function Measures({ pack }: { pack: Pack }) {
   const values = protection(pack)
   return (
@@ -289,9 +222,9 @@ export function Inventory({ player, pack, send, close, notice }: Props) {
   function gear(slot: Slot) {
     return tile(equipped(pack, slot), slot)
   }
-  function shortcuts(mini: boolean) {
+  function shortcuts() {
     return (
-      <div className={mini ? 'belt-mini' : 'shortcuts'}>
+      <div className="shortcuts">
         {pack.quick.map((item, i) => {
           const count = pack.stacks[item]?.count ?? 0
           return (
@@ -299,15 +232,13 @@ export function Inventory({ player, pack, send, close, notice }: Props) {
               key={i}
               data-place={keys[i]}
               title={catalog[item].name}
-              aria-label={(mini ? 'Использовать ' : 'Быстрый слот ') + keys[i] + ' · ' + catalog[item].name}
+              aria-label={'Быстрый слот ' + keys[i] + ' · ' + catalog[item].name}
               className={'cell' + (!count ? ' spent' : '')}
               onClick={(e) => {
-                if (mini || !block.current || !e.detail)
-                  current && !mini ? act(current, keys[i]!) : act(item, 'use')
+                if (!block.current || !e.detail) current ? act(current, keys[i]!) : act(item, 'use')
               }}
             >
               <ItemArt item={item} />
-              {mini && count > 0 && <span className="count">{digits(item, count)}</span>}
               <span className="hotkey">{keys[i]}</span>
             </button>
           )
@@ -330,7 +261,7 @@ export function Inventory({ player, pack, send, close, notice }: Props) {
   return (
     <Overlay className={'inventory ' + (bag ? 'show-bag' : '')} label="Инвентарь" close={close}>
       <Radar player={player} radiation={pack.radiation} />
-      {shortcuts(true)}
+      <QuickBelt pack={pack} use={(item) => act(item, 'use')} />
       <div className="pocket-tabs">
         <button onClick={() => flip(false)} aria-pressed={!bag}>
           Снаряжение
@@ -357,7 +288,7 @@ export function Inventory({ player, pack, send, close, notice }: Props) {
             {gear('vest')}
             {gear('scanner')}
           </div>
-          {shortcuts(false)}
+          {shortcuts()}
           <div className="artifacts">
             {gear('belt0')}
             {gear('belt1')}
