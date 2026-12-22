@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Send } from 'lucide-react'
 import { Hud } from './hud/Hud.tsx'
-import { nearby, npcs, npcIds, width, height } from '@moc/world'
+import { nearby, talkRange, npcs, npcIds, width, height } from '@moc/world'
 import { tasks } from '@moc/dialogues'
-import type { Actor, NpcId, Point, Profile } from '@moc/shared'
+import { Bulletin } from './Bulletin.tsx'
+import { distance, type Positions, type Actor, type NpcId, type Point, type Profile } from '@moc/shared'
 import { Dialog, Help, Options, Portrait, type OptionsProps } from './common.tsx'
 import { useRoom } from './useRoom.ts'
 import { Field } from './field/Field.tsx'
@@ -27,11 +28,13 @@ function position(p: Point) {
   return { left: (p.x * 100) / width + '%', top: (p.y * 100) / height + '%' }
 }
 function MapView({
+  positions,
   actors,
   id,
   interact,
   move,
 }: {
+  positions: Positions
   actors: Actor[]
   id: string
   interact: (npc: NpcId) => void
@@ -55,7 +58,8 @@ function MapView({
         {npcIds.map((npc) => (
           <button
             key={npc}
-            style={position(npcs[npc])}
+            data-id={npc}
+            style={position(positions[npc])}
             onClick={(e) => {
               e.stopPropagation()
               interact(npc)
@@ -76,14 +80,14 @@ export default function Game({
   settings,
   change,
 }: OptionsProps & { player: Profile; exit: (notice?: string) => void }) {
-  const { frame, pack, send, online, notice, chat, dialogue, speak } = useRoom(player.id, exit)
+  const { frame, report, pack, send, online, notice, chat, dialogue, speak } = useRoom(player.id, exit)
   const [inventory, equip] = useState(false)
   const [panel, show] = useState<Panel>()
   const [unread, mark] = useState(false)
   const input = useRef<HTMLInputElement>(null)
-  const pending = useRef<NpcId | undefined>(undefined)
+  const pending = useRef<{ npc: NpcId; target: Point; issued: number } | undefined>(undefined)
   const self = frame?.actors.find((a) => a.id === player.id)
-  const near = self && nearby(self)
+  const near = self && frame && nearby(self, frame.positions, tasks[frame.stage].npc ?? 'guide')
   const last = chat.at(-1)
   useEffect(() => {
     if (last) mark(true)
@@ -97,11 +101,21 @@ export default function Game({
     }
   }, [panel, last])
   useEffect(() => {
-    if (near && pending.current === near && !panel && !inventory && !dialogue) {
+    if (!online) pending.current = undefined
+    const order = pending.current
+    if (!frame || !self || !order || panel || inventory || dialogue) return
+    const target = frame.positions[order.npc]
+    if (distance(self, target) < talkRange - 15) {
       pending.current = undefined
-      send({ type: 'talk', npc: near })
+      send({ type: 'talk', npc: order.npc })
+      return
     }
-  }, [near, panel, inventory, dialogue, send])
+    const now = performance.now()
+    if (now - order.issued > 450 && (!frame.destination || distance(order.target, target) > 25)) {
+      pending.current = { ...order, target, issued: now }
+      send({ type: 'walk', x: target.x, y: target.y })
+    }
+  }, [online, frame, self, panel, inventory, dialogue, send])
 
   function navigate(point: Point) {
     pending.current = undefined
@@ -110,13 +124,14 @@ export default function Game({
   }
   function interact(npc: NpcId) {
     show(undefined)
-    if (npc === near) {
+    if (!frame || !self) return
+    const target = frame.positions[npc]
+    if (distance(self, target) < talkRange - (target.moving ? 15 : 0)) {
       pending.current = undefined
       send({ type: 'talk', npc })
     } else {
-      const target = npcs[npc]
-      navigate({ x: target.x - 24, y: target.y + 48 })
-      pending.current = npc
+      navigate(target)
+      pending.current = { npc, target, issued: performance.now() }
     }
   }
   useKeys(online && !panel && !inventory && !dialogue, send, (code) => {
@@ -131,8 +146,9 @@ export default function Game({
     if (code === 'Enter') show('chat')
   })
 
-  if (!frame || !self || !pack) return <div className="waiting">Установка связи…</div>
+  if (!frame || !self || !pack || !report) return <div className="waiting">Установка связи…</div>
   const task = tasks[frame.stage]
+  const dusk = Math.max(0, Math.min(1, (Math.cos((report.minute * Math.PI) / 720) + 0.15) * 1.6))
   const close = () => show(panel === 'help' || panel === 'settings' ? 'pause' : undefined)
   return (
     <main className={inventory ? 'game inspecting' : 'game'}>
@@ -144,8 +160,9 @@ export default function Game({
         move={navigate}
         interact={interact}
       />
-      <div className="shade" />
+      <div className="shade" style={{ backgroundColor: 'rgb(8 19 43 / ' + dusk * 0.35 + ')' }} />
       <Hud
+        minute={report.minute}
         self={self}
         frame={frame}
         pack={pack}
@@ -166,20 +183,37 @@ export default function Game({
       )}
       {!online && <div className="lost">Восстановление связи…</div>}
       {inventory && pack && (
-        <Inventory player={self} pack={pack} send={send} close={() => equip(false)} notice={notice} />
+        <Inventory
+          minute={report.minute}
+          positions={frame.positions}
+          player={self}
+          pack={pack}
+          send={send}
+          close={() => equip(false)}
+          notice={notice}
+        />
       )}
       {dialogue && (
         <Talk
           dialogue={dialogue}
           player={player}
           choose={(answer) => send({ type: 'talk', npc: dialogue.npc, answer })}
-          close={() => speak(undefined)}
+          close={() => {
+            send({ type: 'bye' })
+            speak(undefined)
+          }}
         />
       )}
       {panel && (
         <Dialog key={panel} title={titles[panel]} close={close} className={panel}>
           {panel === 'map' && (
-            <MapView actors={frame.actors} id={player.id} move={navigate} interact={interact} />
+            <MapView
+              positions={frame.positions}
+              actors={frame.actors}
+              id={player.id}
+              move={navigate}
+              interact={interact}
+            />
           )}
           {panel === 'pause' && (
             <div className="list">
@@ -205,7 +239,7 @@ export default function Game({
           {panel === 'settings' && <Options value={settings} change={change} />}
           {panel === 'help' && <Help />}
           {panel === 'diary' && (
-            <>
+            <Bulletin report={report} interact={interact}>
               <div className="identity-strip">
                 <Portrait index={player.portrait} />
                 <div>
@@ -232,7 +266,7 @@ export default function Game({
               ) : (
                 <strong>Задание выполнено · 350 RU, антирад и артефакт «Огонёк»</strong>
               )}
-            </>
+            </Bulletin>
           )}
           {panel === 'chat' && (
             <>

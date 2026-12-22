@@ -1,4 +1,4 @@
-import { distance, type NpcId, type Point } from '@moc/shared'
+import { npcIds, distance, type NpcId, type Point } from '@moc/shared'
 
 // Coordinates are ground contacts (the feet), in pixels of the unscaled field painting.
 export const width = 1536
@@ -7,18 +7,31 @@ export const fire = { x: 455, y: 479 }
 export const spawns = [
   { x: 528, y: 532 },
   { x: 595, y: 479 },
-  { x: 596, y: 531 },
+  { x: 580, y: 531 },
   { x: 488, y: 541 },
 ]
 export const talkRange = 108
 export const npcs = {
   guide: { x: 535, y: 450, name: 'Маяк', role: 'Проводник', portrait: 3, angle: 1.6 },
   operator: { x: 1360, y: 371, name: 'Ива', role: 'Радистка', portrait: 4, angle: 2.45 },
+  courier: { x: 362, y: 545, name: 'Шорох', role: 'Курьер', portrait: 1, angle: -1.45 },
+  watch: { x: 668, y: 465, name: 'Клён', role: 'Дозорный', portrait: 2, angle: 0 },
 } satisfies Record<NpcId, Point & { name: string; role: string; portrait: number; angle: number }>
 
-export const npcIds = Object.keys(npcs) as NpcId[]
-export function nearby(position: Point) {
-  return npcIds.find((id) => distance(npcs[id], position) <= talkRange)
+export { npcIds }
+export function nearby(position: Point, residents: Record<NpcId, Point> = npcs, preferred?: NpcId) {
+  // At crowded stops keep the active quest reachable, then choose the nearest speaker.
+  if (preferred && distance(residents[preferred], position) <= talkRange) return preferred
+  let nearest: NpcId | undefined
+  let best = talkRange
+  for (const id of npcIds) {
+    const d = distance(residents[id], position)
+    if (d <= best) {
+      nearest = id
+      best = d
+    }
+  }
+  return nearest
 }
 
 type Rect = readonly [number, number, number, number]

@@ -59,7 +59,11 @@ export function Talk({
   return (
     <Overlay className={'talking ' + dialogue.npc} label={speaker.name} close={close}>
       <div className="transceiver">
-        <Speaker {...speaker} left role={dialogue.npc === 'guide' ? 'Проводники' : 'Связисты'} />
+        <Speaker
+          {...speaker}
+          left
+          role={dialogue.npc === 'guide' ? 'Проводники' : dialogue.npc === 'watch' ? 'Дозор' : 'Связисты'}
+        />
         <section className="transcript bezel">
           <div ref={scroll} className="logbook" tabIndex={0} role="log" aria-label="История разговора">
             <div>

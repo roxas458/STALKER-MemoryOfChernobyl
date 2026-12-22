@@ -16,7 +16,6 @@ type Props = {
 }
 
 const follow = (x: number, view: number, extent: number) => Math.max(0, Math.min(x - view / 2, extent - view))
-const npcList = npcIds.map((id) => ({ id, moving: false, ...npcs[id] }))
 
 export function Field(props: Props) {
   const host = useRef<HTMLDivElement>(null)
@@ -72,7 +71,9 @@ export function Field(props: Props) {
           x: (event.clientX - rect.left - world.x) / world.scale.x,
           y: (event.clientY - rect.top - world.y) / world.scale.y,
         }
-        const npc = npcIds.find((id) => distance({ x: target.x, y: target.y + 16 }, npcs[id]) < 27)
+        const npc = npcIds.find(
+          (id) => distance({ x: target.x, y: target.y + 16 }, latest.current.frame.positions[id]) < 27,
+        )
         if (npc) interact(npc)
         else move(target)
       })
@@ -86,7 +87,10 @@ export function Field(props: Props) {
         const now = performance.now() / 1000
         const scale = Math.max(1.38, app.screen.width / 865, app.screen.height / 615)
         world.scale.set(scale)
-        const everyone = [...npcList, ...frame.actors]
+        const everyone = [
+          ...npcIds.map((id) => ({ id, ...npcs[id], ...frame.positions[id] })),
+          ...frame.actors,
+        ]
         const factor = 1 - Math.exp(-ticker.deltaMS / 44)
         for (const a of everyone) {
           let sprite = sprites.get(a.id)
@@ -98,8 +102,8 @@ export function Field(props: Props) {
             tag.className = 'tag'
             tag.textContent = a.name
             tag.dataset.actor = a.id
-            if (a.id === 'guide' || a.id === 'operator') {
-              const npc = a.id
+            if (npcIds.includes(a.id as NpcId)) {
+              const npc = a.id as NpcId
               tag.classList.add('npc')
               tag.onclick = () => latest.current.interact(npc)
             } else {

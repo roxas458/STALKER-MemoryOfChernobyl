@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Radiation } from 'lucide-react'
 import { catalog, keys, type Item, type Pack } from '@moc/inventory'
-import type { Actor, NpcId } from '@moc/shared'
+import { timeOfDay, type Positions, type Actor, type NpcId } from '@moc/shared'
 import { width, height, npcIds, npcs } from '@moc/world'
 import './instruments.css'
 
@@ -58,15 +57,18 @@ export function QuickBelt({ pack, use }: { pack: Pack; use: (item: Item) => void
   )
 }
 
-type RadarProps = { player: Actor; radiation?: number; actors?: Actor[]; goal?: NpcId; onOpen?: () => void }
-export function Radar({ player, radiation = 0, actors, goal, onOpen }: RadarProps) {
+type RadarProps = {
+  positions: Positions
+  minute: number
+  player: Actor
+  radiation?: number
+  actors?: Actor[]
+  goal?: NpcId
+  onOpen?: () => void
+}
+export function Radar({ positions, minute, player, radiation = 0, actors, goal, onOpen }: RadarProps) {
   const span = 316
   const offset = (coordinate: number, size: number) => ((coordinate - span / 2) * 100) / (size - span) + '%'
-  const [now, setNow] = useState(new Date())
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 10000)
-    return () => clearInterval(interval)
-  }, [])
   function marker(target: { x: number; y: number; name: string }, name: string, primary = false) {
     const x = target.x - player.x,
       y = target.y - player.y
@@ -89,13 +91,13 @@ export function Radar({ player, radiation = 0, actors, goal, onOpen }: RadarProp
           backgroundPosition: 'center, ' + offset(player.x, width) + ' ' + offset(player.y, height),
         }}
       >
-        {npcIds.map((id) => marker(npcs[id], id, id === goal))}
+        {npcIds.map((id) => marker({ ...npcs[id], ...positions[id] }, id, id === goal))}
         {actors?.filter((a) => a.id !== player.id).map((a) => marker(a, 'actor-' + a.id))}
       </div>
       <span className="dial" />
       <span className="needle" style={{ transform: 'rotate(' + player.angle + 'rad)' }} />
       <span className="sight">{onOpen ? '' : '◎'}</span>
-      <time>{now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</time>
+      <time>{timeOfDay(minute)}</time>
       {actors && (
         <span className="population" title={'В сети · ' + actors.length}>
           {actors.length}

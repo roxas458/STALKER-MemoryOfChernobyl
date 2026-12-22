@@ -8,13 +8,17 @@ import websocket from '@fastify/websocket'
 import { authorization } from '@moc/network'
 import { maxPlayers } from '@moc/shared'
 import { profile, sessionSeconds, Store } from './store.ts'
+import { Life } from '@moc/alife'
 import { Room } from './room.ts'
 
 const key = 'moc_session'
 const root = fileURLToPath(new URL('../../client/dist/', import.meta.url))
 
-export async function makeApp(path: string) {
-  const app = Fastify({ bodyLimit: 2048 })
+export async function makeApp(path: string, clock: () => number = Date.now) {
+  const app = Fastify({
+    bodyLimit: 2048,
+    trustProxy: process.env.RENDER === 'true' ? (_address: string, hop: number) => hop === 0 : false,
+  })
   const previewOrigin = process.env.CODEX_PREVIEW_HOST
     ? 'https://' + process.env.CODEX_PREVIEW_HOST
     : undefined
@@ -31,7 +35,10 @@ export async function makeApp(path: string) {
     }
   }
   const store = new Store(path)
-  const room = new Room(store)
+  await store.open()
+  const life = new Life(clock(), await store.loadWorld())
+  await store.saveWorld(life.save())
+  const room = new Room(store, life, clock)
   await app.register(cookie)
   await app.register(rateLimit, { global: false })
   await app.register(websocket, { options: { maxPayload: 2048, perMessageDeflate: false } })
@@ -39,21 +46,27 @@ export async function makeApp(path: string) {
   app.addHook('onRequest', async (req, res) => {
     res.header('X-Content-Type-Options', 'nosniff')
     if (!previewOrigin) res.header('X-Frame-Options', 'DENY')
-    else if (req.url === '/' || req.url.startsWith('/index.html')) res.header('Cache-Control', 'no-store')
+    if (req.url === '/' || req.url.startsWith('/index.html')) res.header('Cache-Control', 'no-store')
     if (!req.url.startsWith('/api/')) return
     res.header('Cache-Control', 'no-store')
     const origin = req.headers.origin
     if (
       origin &&
       origin !== previewOrigin &&
+      origin !== process.env.RENDER_EXTERNAL_URL &&
       origin !== 'https://' + req.host &&
       origin !== 'http://' + req.host
     )
       return res.code(403).send({ message: 'Источник не разрешён' })
   })
 
+  app.get('/healthz', async (_req, res) => {
+    res.header('Cache-Control', 'no-store')
+    await store.ping()
+    return { ok: true, version: '0.2.0', storage: /^postgres(ql)?:/.test(path) ? 'postgres' : 'sqlite' }
+  })
   app.get('/api/session', async (req) => {
-    const save = store.lookup(req.cookies[key])
+    const save = await store.lookup(req.cookies[key])
     return { player: save ? profile(save) : null, online: room.size, capacity: maxPlayers }
   })
   app.post('/api/auth', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, res) => {
@@ -67,8 +80,8 @@ export async function makeApp(path: string) {
     }
     const old = req.cookies[key]
     if (old) {
-      room.disconnect(old)
-      store.logout(old)
+      await room.disconnect(old)
+      await store.logout(old)
     }
     res.setCookie(key, result.token, { ...cookieOptions(req), maxAge: sessionSeconds })
     return result.player
@@ -77,12 +90,14 @@ export async function makeApp(path: string) {
   app.post('/api/logout', async (req, res) => {
     const token = req.cookies[key]
     if (token) {
-      room.disconnect(token)
-      store.logout(token)
+      await room.disconnect(token)
+      await store.logout(token)
     }
     return res.clearCookie(key, cookieOptions(req)).code(204).send()
   })
-  app.get('/api/world', { websocket: true }, (socket, req) => room.join(socket, req.cookies[key]))
+  app.get('/api/world', { websocket: true }, (socket, req) => {
+    void room.join(socket, req.cookies[key]).catch(() => socket.close(1011, 'Storage unavailable'))
+  })
   if (existsSync(root)) await app.register(serve, { root })
   app.addHook('preClose', async () => room.stop())
   app.addHook('onClose', async () => store.close())

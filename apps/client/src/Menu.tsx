@@ -223,7 +223,7 @@ export function Menu({
           {player && <small className="signed">{player.name}</small>}
         </nav>
       </section>
-      <small className="version">ver. 0.1.0</small>
+      <small className="version">ver. 0.2.0</small>
       {message && !screen && (
         <div role="alert" className="notice">
           {message}

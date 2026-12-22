@@ -16,13 +16,15 @@ import {
   type PackCommand,
   type Slot,
 } from '@moc/inventory'
-import type { Actor } from '@moc/shared'
+import type { Actor, Positions } from '@moc/shared'
 import { ScrollRail } from '../ScrollRail.tsx'
 import { ItemArt, Radar, QuickBelt, digits, Gauge } from '../hud/Instruments.tsx'
 import { Overlay, Portrait } from '../common.tsx'
 import './inventory.css'
 
 type Props = {
+  minute: number
+  positions: Positions
   player: Actor
   pack: Pack
   send: (command: PackCommand) => void
@@ -105,7 +107,7 @@ function Details({
   )
 }
 
-export function Inventory({ player, pack, send, close, notice }: Props) {
+export function Inventory({ positions, minute, player, pack, send, close, notice }: Props) {
   const [selected, select] = useState<Item>()
   const [bag, flip] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
@@ -260,7 +262,7 @@ export function Inventory({ player, pack, send, close, notice }: Props) {
   ))
   return (
     <Overlay className={'inventory ' + (bag ? 'show-bag' : '')} label="Инвентарь" close={close}>
-      <Radar player={player} radiation={pack.radiation} />
+      <Radar minute={minute} positions={positions} player={player} radiation={pack.radiation} />
       <QuickBelt pack={pack} use={(item) => act(item, 'use')} />
       <div className="pocket-tabs">
         <button onClick={() => flip(false)} aria-pressed={!bag}>

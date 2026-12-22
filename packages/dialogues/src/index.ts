@@ -1,8 +1,8 @@
-import type { NpcId, Save, Stage } from '@moc/shared'
+import type { NpcId, Save, Stage, Report } from '@moc/shared'
 
 export type Line = { speaker: 'player' | 'npc'; text: string }
 export type Exchange = Conversation & { history: Line[] }
-export type Answer = 'fire' | 'signal' | 'story' | 'accept' | 'listen' | 'deliver'
+export type Answer = 'fire' | 'signal' | 'story' | 'accept' | 'listen' | 'deliver' | 'work' | 'road'
 export type Conversation = {
   npc: NpcId
   line: string
@@ -20,8 +20,54 @@ const accept = { id: 'accept', text: 'Схожу к вышке. Жди здес�
 const listen = { id: 'listen', text: 'Включай запись.' } as const
 
 // Only responses offered in the last conversation are accepted by the server.
-export function converse(save: Save, npc: NpcId, answer?: Answer): Conversation {
+export function converse(save: Save, npc: NpcId, answer?: Answer, report?: Report): Conversation {
   const say = (line: string, ...replies: Conversation['replies']) => ({ npc, line, replies })
+  if (npc === 'courier' || npc === 'watch') {
+    const courier = npc === 'courier'
+    const duty = report?.duties[npc]
+    const work = { id: 'work', text: courier ? 'Как там связь на вышке?' : 'Что видел в обходе?' } as const
+    const road = { id: 'road', text: 'Где здесь можно перейти реку?' } as const
+    if (answer === 'road')
+      return say(
+        courier
+          ? 'По настилу моста. За ним налево, по тропе к антенне. Ящики с батареями я только там и таскаю.'
+          : 'Держись середины настила. Ниже по течению торчат сваи старой переправы. С берега кажется, что там мелко. Обманчивое место.',
+        work,
+      )
+    if (answer === 'work' && report) {
+      if (courier)
+        return say(
+          'У Ивы на вышке осталось батарей — ' +
+            report.batteries +
+            '. ' +
+            (report.batteries === 0
+              ? 'В эфире будет тихо, пока я не донесу запас.'
+              : 'Каждый выход в эфир стоит одной батареи.') +
+            ' Всего рейсов с грузом — ' +
+            report.deliveries +
+            '.',
+          road,
+        )
+      const last = report.journal.find((entry) => entry.npc === npc && entry.text.startsWith('Проверил'))
+      return say(
+        (last
+          ? 'В развалинах за мостом тихо. Свежих следов не видел.'
+          : 'Проверяю опоры моста и старое здание на востоке.') +
+          ' Полных обходов за всё время — ' +
+          report.rounds +
+          '.',
+        road,
+      )
+    }
+    const route = duty?.travelling ? ' Иду дальше. Следующая остановка — «' + duty.place + '».' : ''
+    return say(
+      (courier
+        ? 'Шорох, связной. Если слышишь голос Ивы, значит, я не зря стоптал ботинки.'
+        : 'Клён. Держу под присмотром оба берега. Видел что-нибудь на мосту?') + route,
+      work,
+      road,
+    )
+  }
   if (npc === 'operator') {
     if (save.stage === 'arrival')
       return say('Тише, я ловлю сигнал. Поговори с Маяком у костра на том берегу. Он знает, кого мы ищем.')

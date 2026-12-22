@@ -8,6 +8,7 @@ import { Gauge, ItemArt, QuickBelt, Radar } from './Instruments.tsx'
 import './hud.css'
 
 type HudProps = {
+  minute: number
   self: Actor
   frame: Snapshot
   pack: Pack
@@ -110,7 +111,14 @@ export function Hud(props: HudProps) {
   return (
     <div className="field-hud">
       <Reticle frame={frame} />
-      <Radar player={self} actors={frame.actors} goal={task.npc} onOpen={() => show('map')} />
+      <Radar
+        minute={props.minute}
+        positions={frame.positions}
+        player={self}
+        actors={frame.actors}
+        goal={task.npc}
+        onOpen={() => show('map')}
+      />
       <button className="field-menu" aria-label="Меню игры" title="Меню · Esc" onClick={() => show('pause')}>
         <Menu />
       </button>

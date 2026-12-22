@@ -14,7 +14,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node apps/server/src/start.ts',
-    env: { HOST: '127.0.0.1', PORT: '3917', MOC_DB: ':memory:' },
+    env: { DATABASE_URL: '', HOST: '127.0.0.1', PORT: '3917', MOC_DB: ':memory:' },
     url: baseURL + '/api/session',
     reuseExistingServer: false,
   },

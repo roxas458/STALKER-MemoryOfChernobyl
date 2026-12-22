@@ -225,3 +225,149 @@ kbd {
     bottom: 85px;
   }
 }
+
+.shade {
+  transition: background-color 1s linear;
+}
+.atlas button[data-id='watch'],
+.atlas button[data-id='courier'] {
+  transform: translate(-50%, 10%);
+  color: #c7dece;
+  border-color: #97b09e;
+}
+.atlas button:hover {
+  z-index: 2;
+  background: #353529;
+}
+.diary {
+  width: min(490px, 94vw);
+}
+.diary header {
+  margin-bottom: 12px;
+}
+.diary-stations,
+.diary-stations button,
+.roster button,
+.relay-log h3 {
+  display: flex;
+  align-items: center;
+}
+.diary-stations {
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.diary-stations button {
+  color: #c1bba7;
+  gap: 6px;
+  padding: 8px 12px;
+  font: 500 15px var(--head);
+  border-bottom: 2px solid #6f705f;
+  background: #0a0c0b80;
+}
+.diary-stations button[aria-pressed='true'] {
+  background: linear-gradient(transparent, #c79d3936);
+  color: var(--gold);
+  border-color: currentColor;
+}
+.diary-stations time {
+  margin-left: auto;
+  color: #d9c69e;
+  font: 13px var(--mono);
+  text-align: right;
+}
+.roster button {
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  border-top: 1px solid #87867548;
+  padding: 8px 10px;
+  background: linear-gradient(90deg, #090b09bb, #12181577);
+  font-size: 15px;
+}
+.roster button:hover,
+.roster button:focus-visible {
+  background: #686f5029;
+}
+.roster button > svg {
+  margin-left: auto;
+  color: #ddb95d;
+  flex: none;
+}
+.roster .portrait {
+  width: 44px;
+  flex: none;
+  border: 1px solid #797460;
+}
+.roster b {
+  color: #ebd5a5;
+  font: 500 17px var(--head);
+}
+.roster small,
+.relay-log small {
+  color: #aaa994;
+  font: 12px var(--mono);
+  margin-left: 7px;
+}
+.roster span span {
+  display: block;
+  color: #dbddce;
+}
+.relay-log {
+  margin-top: 16px;
+  font: 13px/1.48 var(--mono);
+}
+.relay-log h3 {
+  font: 500 16px var(--head);
+  justify-content: space-between;
+  margin: 0 0 6px;
+}
+.relay-log h3 small {
+  color: #d9c69e;
+}
+.relay-log > div {
+  background: repeating-linear-gradient(#0a0e0ec9 0 2px, #0b171578 2px 3px);
+  height: min(19dvh, 140px);
+  overflow: auto;
+  border: 1px solid #636250;
+  padding: 10px;
+  color: #bfcdc1;
+  scrollbar-color: #585e55 #111512;
+}
+.relay-log > div > div {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.relay-log time {
+  color: #91ac90;
+}
+.relay-log b {
+  color: #e2d5a9;
+  font-weight: 500;
+}
+.relay-log footer {
+  margin-top: 8px;
+  color: #b9b8a4;
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .diary-stations button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  .diary-stations time {
+    font-size: 11px;
+  }
+  .roster button {
+    font-size: 14px;
+    gap: 8px;
+    padding: 7px;
+  }
+  .relay-log footer {
+    font-size: 11px;
+  }
+  .atlas button {
+    font-size: 13px;
+    padding: 4px;
+  }
+}

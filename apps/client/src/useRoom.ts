@@ -2,11 +2,12 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import type { Snapshot, Event, Input } from '@moc/network'
 import type { Pack } from '@moc/inventory'
 import type { Exchange } from '@moc/dialogues'
-import { protocolVersion, type ChatLine } from '@moc/shared'
+import { protocolVersion, type Report, type ChatLine } from '@moc/shared'
 import { click } from './audio.ts'
 
 export function useRoom(id: string, exit: (notice?: string) => void) {
   const [frame, update] = useState<Snapshot>()
+  const [report, setReport] = useState<Report>()
   const [chat, lines] = useState<ChatLine[]>([])
   const [dialogue, speak] = useState<Exchange>()
   const [pack, inventory] = useState<Pack>()
@@ -40,6 +41,9 @@ export function useRoom(id: string, exit: (notice?: string) => void) {
               return leave.current('Обнови страницу для подключения.')
             connect(true)
             attempts = 0
+            break
+          case 'report':
+            setReport(packet.report)
             break
           case 'inventory':
             inventory(packet.pack)
@@ -83,5 +87,5 @@ export function useRoom(id: string, exit: (notice?: string) => void) {
   const send = useCallback((data: Input) => {
     if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(data))
   }, [])
-  return { frame, pack, chat, dialogue, speak, notice, online, send }
+  return { frame, report, pack, chat, dialogue, speak, notice, online, send }
 }

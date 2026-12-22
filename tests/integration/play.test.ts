@@ -1,3 +1,5 @@
+import { Life } from '../../packages/alife/src/index.ts'
+import { Store } from '../../apps/server/src/store.ts'
 import { expect, it } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -137,5 +139,37 @@ it('принимает запросы с настроенного адреса �
     if (original === undefined) delete process.env.CODEX_PREVIEW_HOST
     else process.env.CODEX_PREVIEW_HOST = original
     await app.close()
+  }
+})
+
+it('сохраняет мир без клиентов и продолжает симуляцию после сна сервера', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'moc-world-'))
+  const file = join(dir, 'world.sqlite')
+  let now = 900000
+  const expected = new Life(now)
+  try {
+    let app = await makeApp(file, () => now)
+    expect((await app.inject({ url: '/healthz' })).json()).toMatchObject({ ok: true, storage: 'sqlite' })
+    now += 140000
+    await app.close()
+    const inspect = async () => {
+      const store = new Store(file)
+      await store.open()
+      try {
+        return await store.loadWorld()
+      } finally {
+        await store.close()
+      }
+    }
+    expected.advance(now)
+    expect(expected.report().deliveries).toBeGreaterThan(0)
+    expect(await inspect()).toEqual(expected.save())
+    now += 2345000
+    app = await makeApp(file, () => now)
+    await app.close()
+    expected.advance(now)
+    expect(await inspect()).toEqual(expected.save())
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })
