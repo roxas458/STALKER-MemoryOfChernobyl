@@ -27,11 +27,17 @@ function Account({
   submit: (data: Authorization) => void
   busy: boolean
 }) {
+  const [backup, setBackup] = useState<File>()
   const [portrait, choose] = useState<(typeof portraits)[number]>(0)
-  function send(e: FormEvent<HTMLFormElement>) {
+  async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const fields = { name: String(form.get('name')).trim(), password: String(form.get('password')) }
+    if (login && backup) {
+      if (backup.size > 262144) return
+      submit({ mode: 'restore', ...fields, file: await backup.text() })
+      return
+    }
     submit(login ? { mode: 'login', ...fields } : { mode: 'register', portrait, ...fields })
   }
   return (
@@ -82,8 +88,27 @@ function Account({
         />
       </label>
       <button className="primary" disabled={busy}>
-        {busy ? 'Соединение…' : login ? 'Загрузить персонажа' : 'Войти в Зону'}
+        {busy
+          ? 'Соединение…'
+          : backup
+            ? 'Восстановить персонажа'
+            : login
+              ? 'Загрузить персонажа'
+              : 'Войти в Зону'}
       </button>
+      {login && (
+        <label className="recovery">
+          Восстановить из файла
+          <input type="file" accept=".moc" onChange={(e) => setBackup(e.currentTarget.files?.[0])} />
+          {backup && (
+            <small>
+              {backup.size > 262144
+                ? 'Файл слишком большой.'
+                : 'Введи свободный позывной и новый пароль. Это создаст отдельный профиль с твоим прогрессом.'}
+            </small>
+          )}
+        </label>
+      )}
     </form>
   )
 }
@@ -250,7 +275,7 @@ export function Menu({
               <p>
                 {player
                   ? 'Твой позывной — ' + player.name
-                  : 'Быстрый вход без пароля. Гостевой персонаж доступен в этом браузере семь дней или до выхода из профиля.'}
+                  : 'Быстрый вход без пароля. Сервер временный. Перед выходом открой меню игры и скачай персонажа.'}
               </p>
               <button
                 className="primary"
@@ -289,6 +314,9 @@ export function Menu({
                 Выйти из профиля «{player?.name}»? Для повторного входа понадобится пароль. Доступ к гостевому
                 персонажу после выхода потеряется.
               </p>
+              <a className="secondary save-file" href="/api/backup" download>
+                Скачать персонажа
+              </a>
               <button className="primary" onClick={signOut}>
                 Выйти из профиля
               </button>

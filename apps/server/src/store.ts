@@ -57,7 +57,8 @@ export class Store {
     const extra = details ? JSON.parse(details) : { pack: starter(), logs: {} }
     return { ...base, pack: extra.pack, logs: extra.logs }
   }
-  async authorize(data: Authorization, count: number) {
+  async authorize(data: Authorization, count: number, restored?: Character) {
+    if (data.mode === 'restore' && !restored) return
     let id: string = randomUUID()
     if (data.mode === 'login') {
       const row = await this.db.one<{ id: string; salt: string; hash: Uint8Array }>(
@@ -72,7 +73,7 @@ export class Store {
       const name = guest ? 'Гость-' + randomBytes(4).toString('hex') : data.name
       const salt = randomBytes(16).toString('hex')
       const hash = guest ? null : ((await derive(data.password, salt, 64)) as Buffer)
-      const spawn = spawns[count % spawns.length]!
+      const spawn = restored ?? spawns[count % spawns.length]!
       if (
         !(await this.db.run(
           `INSERT INTO players (id, name, canonical, portrait, salt, hash, x, y)
@@ -80,7 +81,7 @@ export class Store {
           id,
           name,
           name.toLowerCase(),
-          guest ? 5 : data.portrait,
+          data.mode === 'register' ? data.portrait : (restored?.portrait ?? 5),
           salt,
           hash,
           spawn.x,
@@ -88,6 +89,7 @@ export class Store {
         ))
       )
         return
+      if (restored) await this.persist({ ...restored, id, name })
     }
     const token = randomBytes(32).toString('base64url')
     await this.db.run(

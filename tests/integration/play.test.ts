@@ -173,3 +173,41 @@ it('сохраняет мир без клиентов и продолжает с
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+it('переносит только подписанный прогресс в пустой мир без перезаписи чужого профиля', async () => {
+  let app = await makeApp(':memory:')
+  try {
+    expect((await app.inject({ url: '/api/backup' })).statusCode).toBe(401)
+    const guest = await app.inject({ url: '/api/auth', method: 'POST', payload: { mode: 'guest' } })
+    const cookie = guest.cookies[0]!
+    const saved = await app.inject({
+      url: '/api/backup',
+      headers: { cookie: cookie.name + '=' + cookie.value },
+    })
+    expect(saved.statusCode).toEqual(200)
+    expect(saved.body).toMatch(/^MOC1\./)
+    await app.close()
+    app = await makeApp(':memory:')
+    const restore = (file: string) =>
+      app.inject({
+        url: '/api/auth',
+        method: 'POST',
+        payload: { mode: 'restore', name: 'Ольха', password: 'restore-test-only', file },
+      })
+    expect((await restore(saved.body + 'x')).statusCode).toEqual(400)
+    const restored = await restore(saved.body)
+    expect(restored.statusCode).toEqual(200)
+    expect(restored.json().portrait).toEqual(guest.json().portrait)
+    expect(restored.json().id).not.toEqual(guest.json().id)
+    expect((await restore(saved.body)).statusCode).toEqual(409)
+    const url = await app.listen({ port: 0, host: '127.0.0.1' })
+    const second = restored.cookies[0]!
+    const ws = new WebSocket(url.replace('http', 'ws') + '/api/world', {
+      headers: { cookie: second.name + '=' + second.value },
+    })
+    expect((await waitFor(ws, 'inventory')).pack.stacks.kit?.count).toEqual(4)
+    ws.close()
+  } finally {
+    await app.close()
+  }
+})

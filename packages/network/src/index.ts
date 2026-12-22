@@ -54,6 +54,7 @@ const credentials = {
 }
 export const authorization = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('login'), ...credentials }),
+  z.strictObject({ mode: z.literal('restore'), ...credentials, file: z.string().min(1).max(262144) }),
   z.strictObject({ mode: z.literal('register'), ...credentials, portrait: z.literal([0, 1, 2, 5]) }),
   z.strictObject({ mode: z.literal('guest') }),
 ])

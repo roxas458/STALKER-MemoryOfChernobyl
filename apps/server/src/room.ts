@@ -73,6 +73,13 @@ export class Room {
     await persist(this.store, p)
   }
 
+  snapshot(id: string) {
+    const p = this.peers.get(id)
+    if (!p) return
+    const { x, y } = p.walker.actor
+    return { ...p.save, x, y }
+  }
+
   async disconnect(token: string) {
     for (const p of this.peers.values()) {
       if (p.token === token) {

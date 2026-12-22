@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: stalker-moc
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npx --yes pnpm@11.25.0 install --frozen-lockfile --prod=false && npx --yes pnpm@11.25.0 build
+    startCommand: node apps/server/src/start.ts
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: '24.22.3'
+      - key: HOST
+        value: 0.0.0.0
+      - key: MOC_SAVE_SECRET
+        generateValue: true
+      - key: MOC_DB
+        value: /tmp/crossing.sqlite

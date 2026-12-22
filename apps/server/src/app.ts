@@ -9,6 +9,7 @@ import { authorization } from '@moc/network'
 import { maxPlayers } from '@moc/shared'
 import { profile, sessionSeconds, Store } from './store.ts'
 import { Life } from '@moc/alife'
+import { archive, recover, backupKey } from './backup.ts'
 import { Room } from './room.ts'
 
 const key = 'moc_session'
@@ -36,6 +37,7 @@ export async function makeApp(path: string, clock: () => number = Date.now) {
   }
   const store = new Store(path)
   await store.open()
+  const signingKey = backupKey(path)
   const life = new Life(clock(), await store.loadWorld())
   await store.saveWorld(life.save())
   const room = new Room(store, life, clock)
@@ -69,23 +71,40 @@ export async function makeApp(path: string, clock: () => number = Date.now) {
     const save = await store.lookup(req.cookies[key])
     return { player: save ? profile(save) : null, online: room.size, capacity: maxPlayers }
   })
-  app.post('/api/auth', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, res) => {
-    const parsed = authorization.safeParse(req.body)
-    if (!parsed.success)
-      return res.code(400).send({ message: 'Позывной от 3 до 18 символов, пароль от 8 до 96.' })
-    const result = await store.authorize(parsed.data, room.size)
-    if (!result) {
-      if (parsed.data.mode === 'login') return res.code(401).send({ message: 'Неверный позывной или пароль' })
-      return res.code(409).send({ message: 'Этот позывной уже занят' })
-    }
-    const old = req.cookies[key]
-    if (old) {
-      await room.disconnect(old)
-      await store.logout(old)
-    }
-    res.setCookie(key, result.token, { ...cookieOptions(req), maxAge: sessionSeconds })
-    return result.player
+  app.get('/api/backup', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, res) => {
+    const save = await store.lookup(req.cookies[key])
+    if (!save) return res.code(401).send({ message: 'Войди в игру.' })
+    if (!signingKey) return res.code(503).send({ message: 'Не задан ключ сохранений.' })
+    res.header('Content-Type', 'application/octet-stream')
+    res.header('Content-Disposition', 'attachment; filename="STALKER-MoC-' + Date.now() + '.moc"')
+    return archive(room.snapshot(save.id) ?? save, signingKey)
   })
+  app.post(
+    '/api/auth',
+    { bodyLimit: 270000, config: { rateLimit: { max: 12, timeWindow: '1 minute' } } },
+    async (req, res) => {
+      const parsed = authorization.safeParse(req.body)
+      if (!parsed.success)
+        return res.code(400).send({ message: 'Позывной от 3 до 18 символов, пароль от 8 до 96.' })
+      const restored =
+        parsed.data.mode === 'restore' && signingKey ? recover(parsed.data.file, signingKey) : undefined
+      if (parsed.data.mode === 'restore' && !restored)
+        return res.code(400).send({ message: 'Файл повреждён или сохранён на другом сервере.' })
+      const result = await store.authorize(parsed.data, room.size, restored)
+      if (!result) {
+        if (parsed.data.mode === 'login')
+          return res.code(401).send({ message: 'Неверный позывной или пароль' })
+        return res.code(409).send({ message: 'Этот позывной уже занят' })
+      }
+      const old = req.cookies[key]
+      if (old) {
+        await room.disconnect(old)
+        await store.logout(old)
+      }
+      res.setCookie(key, result.token, { ...cookieOptions(req), maxAge: sessionSeconds })
+      return result.player
+    },
+  )
 
   app.post('/api/logout', async (req, res) => {
     const token = req.cookies[key]

@@ -1,7 +1,7 @@
 import { makeApp } from './app.ts'
 
-if (process.env.RENDER === 'true' && !process.env.DATABASE_URL)
-  throw new Error('Для публикации требуется DATABASE_URL')
+if (process.env.RENDER === 'true' && !process.env.MOC_SAVE_SECRET)
+  throw new Error('Для публикации требуется MOC_SAVE_SECRET')
 const app = await makeApp(process.env.DATABASE_URL || process.env.MOC_DB || '.local/crossing.sqlite')
 const address = await app.listen({
   port: Number(process.env.PORT ?? 3000),
