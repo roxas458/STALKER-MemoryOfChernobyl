@@ -1,6 +1,6 @@
 {
   "name": "@moc/network",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",
@@ -8,6 +8,7 @@
     "@moc/shared": "workspace:*",
     "@moc/dialogues": "workspace:*",
     "zod": "4.6.7",
-    "@moc/inventory": "workspace:*"
+    "@moc/inventory": "workspace:*",
+    "@moc/characters": "workspace:*"
   }
 }

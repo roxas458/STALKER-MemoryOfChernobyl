@@ -1,6 +1,6 @@
 {
   "name": "@moc/client",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -16,7 +16,8 @@
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "pixi.js": "8.23.0",
-    "@moc/inventory": "workspace:*"
+    "@moc/inventory": "workspace:*",
+    "@moc/characters": "workspace:*"
   },
   "scripts": {
     "dev": "vite",

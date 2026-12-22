@@ -1,0 +1,106 @@
+.inventory.with-source {
+  --bag-width: min(94.82dvh, 66vw);
+  background: radial-gradient(ellipse, #151817, #08090b 67%, #010101);
+}
+.inventory.with-source .rig {
+  left: calc(50% - var(--bag-width) * 0.25);
+  height: min(100dvh, 69.6vw);
+}
+.rig > .outside {
+  position: absolute;
+  height: 100%;
+  left: -50%;
+  top: 0;
+  padding-left: 1.75cqw;
+  padding-right: 1.6cqw;
+}
+.remains .picture .portrait {
+  filter: sepia(1) hue-rotate(320deg) saturate(2.2) brightness(0.77);
+}
+.outside .exit-pack {
+  position: absolute;
+  bottom: 0.22cqw;
+  left: 0.42cqw;
+  right: 0.4cqw;
+  height: 3.16cqw;
+  z-index: 2;
+}
+.outside .mass strong {
+  color: #ebae61;
+}
+.outside .finding {
+  position: absolute;
+  bottom: 6cqw;
+  left: 2cqw;
+  right: 5cqw;
+  font-size: 1.55cqw;
+  line-height: 1.4;
+  padding: 0.6em;
+  color: #c2b69a;
+  background: #0b100eb0;
+  border-left: 2px solid #827055;
+  pointer-events: none;
+}
+.outside .well {
+  padding-bottom: 4.1cqw;
+}
+.outside .well .scroll-rail {
+  bottom: 4.1cqw;
+}
+.outside .cell {
+  touch-action: manipulation;
+}
+.inventory.with-source .details {
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  top: 50%;
+  bottom: auto;
+  width: min(78vw, 310px);
+}
+@media (max-aspect-ratio: 1/1) {
+  .inventory.with-source {
+    --bag-width: min(197vw, 89dvh);
+  }
+  .inventory.with-source .rig {
+    left: 50%;
+    height: min(207.8vw, 93dvh);
+  }
+  .inventory.with-source.show-source .rig {
+    transform: translate(25%, -50%);
+  }
+  .inventory.with-source.show-source .rig > .outside {
+    visibility: visible;
+  }
+  .inventory.with-source:not(.show-source) .outside,
+  .inventory.with-source.show-source .equipment {
+    visibility: hidden;
+  }
+  .inventory.with-source .pocket-tabs {
+    font-size: clamp(12px, 4.1vw, 17px);
+  }
+  .inventory.with-source .pocket-tabs button {
+    padding-inline: 3px;
+  }
+  .outside .finding {
+    font-size: max(13px, 1.55cqw);
+  }
+  .outside .exit-pack {
+    height: 5.2cqw;
+    font-size: max(15px, 2.1cqw);
+  }
+}
+.inventory.with-source .pack-note {
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101514ec;
+  width: max-content;
+  max-width: 90%;
+  padding: 8px 16px;
+  bottom: 30%;
+  border: 1px solid #6f6b55;
+  pointer-events: none;
+}
+.inspecting .fallen {
+  visibility: hidden;
+}

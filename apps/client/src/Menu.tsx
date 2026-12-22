@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { portraits, type Profile } from '@moc/shared'
+import { Creator } from './Creator.tsx'
+import { type Profile } from '@moc/shared'
 import type { Authorization, Session } from '@moc/network'
 import * as api from './api.ts'
 import { click } from './audio.ts'
-import { Help, Dialog, Options, Portrait, type OptionsProps } from './common.tsx'
+import { Help, Dialog, Options, type OptionsProps } from './common.tsx'
 
 const items = {
   continue: 'Продолжить',
@@ -16,52 +17,26 @@ const items = {
   logout: 'Выйти из профиля',
 }
 type MenuKey = keyof typeof items
-const names = ['В респираторе', 'В рыжей шапке', 'В синем капюшоне', 'В жёлтом капюшоне']
-
-function Account({
-  login,
-  submit,
-  busy,
-}: {
-  login: boolean
-  submit: (data: Authorization) => void
-  busy: boolean
-}) {
+function Account({ submit, busy }: { submit: (data: Authorization) => void; busy: boolean }) {
   const [backup, setBackup] = useState<File>()
-  const [portrait, choose] = useState<(typeof portraits)[number]>(0)
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const fields = { name: String(form.get('name')).trim(), password: String(form.get('password')) }
-    if (login && backup) {
+    if (backup) {
       if (backup.size > 262144) return
       submit({ mode: 'restore', ...fields, file: await backup.text() })
       return
     }
-    submit(login ? { mode: 'login', ...fields } : { mode: 'register', portrait, ...fields })
+    submit({ mode: 'login', ...fields })
   }
   return (
     <form className="account" onSubmit={send}>
-      {login ? (
-        <p>Введи данные персонажа. Продолжишь с места последней связи.</p>
-      ) : (
-        <fieldset>
-          <legend>Портрет</legend>
-          <div className="portraits">
-            {portraits.map((i, n) => (
-              <button
-                key={i}
-                type="button"
-                aria-pressed={i === portrait}
-                aria-label={names[n]}
-                onClick={() => choose(i)}
-              >
-                <Portrait index={i} />
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      <p>
+        {backup
+          ? 'Загрузка сохранения с устройства.'
+          : 'Введи данные персонажа. Продолжишь с места последней связи.'}
+      </p>
       <label>
         Позывной
         <input
@@ -83,32 +58,24 @@ function Account({
           required
           minLength={8}
           maxLength={96}
-          autoComplete={login ? 'current-password' : 'new-password'}
+          autoComplete={backup ? 'new-password' : 'current-password'}
           placeholder="От 8 символов"
         />
       </label>
       <button className="primary" disabled={busy}>
-        {busy
-          ? 'Соединение…'
-          : backup
-            ? 'Восстановить персонажа'
-            : login
-              ? 'Загрузить персонажа'
-              : 'Войти в Зону'}
+        {busy ? 'Соединение…' : backup ? 'Восстановить персонажа' : 'Загрузить персонажа'}
       </button>
-      {login && (
-        <label className="recovery">
-          Восстановить из файла
-          <input type="file" accept=".moc" onChange={(e) => setBackup(e.currentTarget.files?.[0])} />
-          {backup && (
-            <small>
-              {backup.size > 262144
-                ? 'Файл слишком большой.'
-                : 'Введи свободный позывной и новый пароль. Это создаст отдельный профиль с твоим прогрессом.'}
-            </small>
-          )}
-        </label>
-      )}
+      <label className="recovery">
+        Восстановить из файла
+        <input type="file" accept=".moc" onChange={(e) => setBackup(e.currentTarget.files?.[0])} />
+        {backup && (
+          <small>
+            {backup.size > 262144
+              ? 'Файл слишком большой.'
+              : 'Введи свободный позывной и новый пароль. Это создаст отдельный профиль с твоим прогрессом.'}
+          </small>
+        )}
+      </label>
     </form>
   )
 }
@@ -248,13 +215,24 @@ export function Menu({
           {player && <small className="signed">{player.name}</small>}
         </nav>
       </section>
-      <small className="version">ver. 0.2.0</small>
+      <small className="version">ver. 0.3.0</small>
       {message && !screen && (
         <div role="alert" className="notice">
           {message}
         </div>
       )}
-      {screen && (
+      {screen === 'register' && (
+        <Creator
+          close={() => {
+            show(undefined)
+            notify('')
+          }}
+          busy={busy}
+          submit={connect}
+          message={message}
+        />
+      )}
+      {screen && screen !== 'register' && (
         <Dialog
           title={items[screen]}
           close={() => {
@@ -263,7 +241,7 @@ export function Menu({
           }}
           className={creating ? 'profile' : ''}
         >
-          {creating && <Account login={screen === 'login'} busy={busy} submit={connect} />}
+          {screen === 'login' && <Account busy={busy} submit={connect} />}
           {screen === 'network' && (
             <div className="network">
               <h3>Переправа</h3>

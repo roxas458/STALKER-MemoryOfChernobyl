@@ -28,47 +28,6 @@
   box-shadow: inset 0 0 9vmax #1612098c;
   background: linear-gradient(#0e141450, transparent 20%, transparent 76%, #100f0a52);
 }
-.tag {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 1;
-  pointer-events: none;
-  padding: 2px 6px;
-  background: #080a0aba;
-  color: #b6d7cd;
-  text-shadow: 1px 1px 1px #000;
-  font: 500 13px/1.35 var(--mono);
-  white-space: nowrap;
-  border-bottom: 1px solid currentColor;
-}
-.tag:disabled {
-  opacity: 1;
-}
-.tag.self {
-  color: #ffe294;
-}
-.tag.npc {
-  color: #fffcf1;
-  pointer-events: auto;
-  cursor: var(--mouse);
-}
-.tag.npc::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  margin: 0 7px 1px 1px;
-  background: #d3ca99;
-}
-.tag.target::before {
-  background: #ffce58;
-  box-shadow: 0 0 7px #ff9400;
-}
-.tag.npc:hover {
-  color: var(--gold);
-}
 .atlas i {
   display: block;
   position: absolute;
@@ -204,9 +163,6 @@ kbd {
   text-align: center;
 }
 @media (max-width: 740px), (max-height: 590px) {
-  .tag {
-    font-size: 11px;
-  }
   .talk {
     bottom: 112px;
     padding: 7px 13px;
@@ -370,4 +326,45 @@ kbd {
     font-size: 13px;
     padding: 4px;
   }
+}
+.calling-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.calling-card .portrait {
+  width: 72px;
+  border: 2px ridge #8b7962;
+}
+.calling-card .insignia {
+  width: 48px;
+  margin-left: auto;
+  border: 1px solid #625746;
+}
+.calling-card small {
+  display: block;
+  color: #aebcac;
+}
+.readings {
+  margin: 0 0 16px;
+}
+.readings div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #6563516e;
+}
+.readings dt {
+  color: #c3bca9;
+  flex: none;
+}
+.readings dd {
+  text-align: right;
+}
+.closed-task {
+  display: block;
+  color: #aaba95;
+  margin-bottom: 12px;
 }

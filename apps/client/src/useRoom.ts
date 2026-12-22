@@ -1,14 +1,17 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import type { Snapshot, Event, Input } from '@moc/network'
-import type { Pack } from '@moc/inventory'
+import type { Pack, Listing } from '@moc/inventory'
 import type { Exchange } from '@moc/dialogues'
 import { protocolVersion, type Report, type ChatLine } from '@moc/shared'
+import { regular } from '@moc/characters'
 import { click } from './audio.ts'
 
 export function useRoom(id: string, exit: (notice?: string) => void) {
+  const [origin, identify] = useState(regular)
   const [frame, update] = useState<Snapshot>()
   const [report, setReport] = useState<Report>()
   const [chat, lines] = useState<ChatLine[]>([])
+  const [listing, display] = useState<Listing>()
   const [dialogue, speak] = useState<Exchange>()
   const [pack, inventory] = useState<Pack>()
   const [notice, notify] = useState('')
@@ -39,11 +42,15 @@ export function useRoom(id: string, exit: (notice?: string) => void) {
           case 'hello':
             if (packet.id !== id || packet.version !== protocolVersion)
               return leave.current('Обнови страницу для подключения.')
+            identify(packet.origin)
             connect(true)
             attempts = 0
             break
           case 'report':
             setReport(packet.report)
+            break
+          case 'listing':
+            display(packet.listing)
             break
           case 'inventory':
             inventory(packet.pack)
@@ -67,6 +74,7 @@ export function useRoom(id: string, exit: (notice?: string) => void) {
       }
       ws.onclose = ({ code }) => {
         if (ended) return
+        display(undefined)
         connect(false)
         speak(undefined)
         if (code === 4001) return leave.current('Время сеанса истекло. Войди снова.')
@@ -87,5 +95,5 @@ export function useRoom(id: string, exit: (notice?: string) => void) {
   const send = useCallback((data: Input) => {
     if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(data))
   }, [])
-  return { frame, report, pack, chat, dialogue, speak, notice, online, send }
+  return { listing, display, frame, report, origin, pack, chat, dialogue, speak, notice, online, send }
 }

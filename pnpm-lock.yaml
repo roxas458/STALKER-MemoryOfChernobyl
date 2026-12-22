@@ -44,6 +44,9 @@ importers:
       '@fontsource/oswald':
         specifier: 5.3.1
         version: 5.3.1
+      '@moc/characters':
+        specifier: workspace:*
+        version: link:../../packages/characters
       '@moc/dialogues':
         specifier: workspace:*
         version: link:../../packages/dialogues
@@ -99,6 +102,9 @@ importers:
       '@moc/alife':
         specifier: workspace:*
         version: link:../../packages/alife
+      '@moc/characters':
+        specifier: workspace:*
+        version: link:../../packages/characters
       '@moc/dialogues':
         specifier: workspace:*
         version: link:../../packages/dialogues
@@ -139,6 +145,21 @@ importers:
       '@moc/engine':
         specifier: workspace:*
         version: link:../engine
+      '@moc/inventory':
+        specifier: workspace:*
+        version: link:../inventory
+      '@moc/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@moc/world':
+        specifier: workspace:*
+        version: link:../world
+
+  packages/characters:
+    dependencies:
+      '@moc/inventory':
+        specifier: workspace:*
+        version: link:../inventory
       '@moc/shared':
         specifier: workspace:*
         version: link:../shared
@@ -165,6 +186,9 @@ importers:
 
   packages/network:
     dependencies:
+      '@moc/characters':
+        specifier: workspace:*
+        version: link:../characters
       '@moc/dialogues':
         specifier: workspace:*
         version: link:../dialogues

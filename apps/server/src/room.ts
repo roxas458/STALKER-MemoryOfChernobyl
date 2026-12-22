@@ -1,8 +1,17 @@
 import type { WebSocket, RawData } from 'ws'
 import { converse, type Conversation } from '@moc/dialogues'
 import { Walker, tickMs } from '@moc/engine'
-import { arrange, catalog, reward } from '@moc/inventory'
-import { input, type Event } from '@moc/network'
+import {
+  arrange,
+  catalog,
+  reward,
+  fallen,
+  isFallen,
+  searchRange,
+  transfer,
+  type Source,
+} from '@moc/inventory'
+import { input, type Event, type Input } from '@moc/network'
 import { Life } from '@moc/alife'
 import { maxPlayers, protocolVersion, distance, type Positions, type NpcId } from '@moc/shared'
 import { talkRange } from '@moc/world'
@@ -12,6 +21,8 @@ type Peer = {
   ws: WebSocket
   save: Character
   walker: Walker
+  following?: Source
+  viewing?: Source
   token: string
   chatAt: number
   walkAt: number
@@ -110,10 +121,18 @@ export class Room {
       return
     }
     const save = previous?.save ?? saved
-    const peer: Peer = { ws, save, token, walker: new Walker(save), chatAt: 0, walkAt: 0, pong: true }
+    const peer: Peer = {
+      ws,
+      save,
+      token,
+      walker: new Walker(save, save.origin.profession === 'guide'),
+      chatAt: 0,
+      walkAt: 0,
+      pong: true,
+    }
     if (!this.size) this.advance()
     this.peers.set(save.id, peer)
-    send(peer, { type: 'hello', version: protocolVersion, id: save.id })
+    send(peer, { type: 'hello', version: protocolVersion, id: save.id, origin: save.origin })
 
     send(peer, { type: 'inventory', pack: save.pack })
     send(peer, { type: 'report', report: this.life.report() })
@@ -153,8 +172,19 @@ export class Room {
     }
     const parsed = input.safeParse(request)
     if (!parsed.success) return fail('Команда отклонена')
-    const command = parsed.data
+    return this.execute(p, parsed.data, now)
+  }
+
+  private async execute(p: Peer, command: Input, now: number) {
+    const fail = (message: string) => send(p, { type: 'error', message })
     switch (command.type) {
+      case 'approach': {
+        p.viewing = undefined
+        p.replies = undefined
+        p.following = command.source
+        p.walker.steer()
+        break
+      }
       case 'pack': {
         const problem = arrange(p.save.pack, command)
         if (problem) return fail(problem)
@@ -163,20 +193,64 @@ export class Room {
         send(p, { type: 'inventory', pack: p.save.pack, message })
         break
       }
+      case 'open': {
+        p.following = undefined
+        const id = command.source
+        if (isFallen(id)) {
+          if (distance(p.walker.actor, fallen[id]) > searchRange) return fail('Подойди ближе')
+          p.walker.steer()
+          p.replies = undefined
+        } else if (p.replies?.npc !== id || distance(p.walker.actor, this.positions[id]) > talkRange)
+          return fail('Сначала заговори с персонажем')
+        p.viewing = id
+        send(p, { type: 'listing', listing: { source: id, stock: this.life.stock(id) } })
+        break
+      }
+      case 'leave':
+        p.viewing = undefined
+        break
+      case 'transfer': {
+        const id = command.source
+        if (p.viewing !== id) return fail('Сначала открой рюкзак')
+        if (
+          isFallen(id)
+            ? distance(p.walker.actor, fallen[id]) > searchRange
+            : p.replies?.npc !== id || distance(p.walker.actor, this.positions[id]) > talkRange
+        )
+          return fail('Подойди ближе')
+        const stock = this.life.stock(id)
+        const error = transfer(p.save.pack, stock, command)
+        if (error) return fail(error)
+        const message =
+          command.action === 'buy' ? 'Куплено' : command.action === 'sell' ? 'Продано' : 'Получено'
+        for (const other of this.peers.values())
+          if (other.viewing === id) send(other, { type: 'listing', listing: { source: id, stock } })
+        await Promise.all([persist(this.store, p), this.store.saveWorld(this.life.save())])
+        send(p, {
+          type: 'inventory',
+          pack: p.save.pack,
+          message: message + ' · ' + (command.item === 'all' ? 'все предметы' : catalog[command.item].name),
+        })
+        break
+      }
       case 'bye':
+        p.viewing = undefined
         p.replies = undefined
         break
       case 'steer':
+        p.following = undefined
         p.replies = undefined
         p.walker.steer(command.x, command.y, now)
         break
       case 'walk':
-        if (now < p.walkAt) return
+        if (!p.following && now < p.walkAt) return
+        p.following = undefined
         p.replies = undefined
         p.walkAt = now + 140
         if (!p.walker.walkTo({ x: command.x, y: command.y })) fail('Туда не пройти')
         break
       case 'talk': {
+        p.following = undefined
         if (distance(p.walker.actor, this.positions[command.npc]) > talkRange) return fail('Подойди ближе')
         if (
           command.answer &&
@@ -191,12 +265,24 @@ export class Room {
         const old = p.save.stage
         p.holdUntil = this.clock() + 120000
         p.replies = converse(p.save, command.npc, command.answer, this.life.report())
-        history.push({ speaker: 'npc', text: p.replies.line })
+        history.push({
+          speaker: 'npc',
+          text: p.replies.line,
+          task: old !== p.save.stage ? p.save.stage : undefined,
+        })
         if (history.length > 40) history.splice(0, history.length - 40)
         if (old === 'return' && p.save.stage === 'complete') {
           reward(p.save.pack)
           send(p, { type: 'inventory', pack: p.save.pack })
         }
+        if (old === 'decision' && (p.save.stage === 'broadcast' || p.save.stage === 'archive')) {
+          const broadcast = p.save.stage === 'broadcast'
+          p.save.pack.money += broadcast ? 450 : 250
+          this.life.bulletin(broadcast)
+          this.lastReport = -1
+          send(p, { type: 'inventory', pack: p.save.pack })
+        }
+        if (p.save.stage === 'crew') p.walker.actor.side = 'sky'
         await persist(this.store, p)
         send(p, { type: 'conversation', dialogue: { ...p.replies, history }, stage: p.save.stage })
         break
@@ -221,6 +307,28 @@ export class Room {
     }
     this.life.advance(this.clock(), holds)
     this.positions = this.life.positions()
+  }
+
+  // Resolve arrival against the same positions as the conversation range check.
+  // A slow frame or connection must not lose a courier who has walked past.
+  private follow(p: Peer, now: number) {
+    const id = p.following
+    if (!id) return
+    const target = isFallen(id) ? fallen[id] : this.positions[id]
+    const range = isFallen(id) ? searchRange : talkRange
+    if (distance(p.walker.actor, target) <= range - 4) {
+      p.following = undefined
+      const action: Input = isFallen(id) ? { type: 'open', source: id } : { type: 'talk', npc: id }
+      void this.execute(p, action, now).catch(() => p.ws.close(1011, 'Storage unavailable'))
+      return
+    }
+    const last = p.walker.destination
+    if (now < p.walkAt || (last && distance(last, target) < 24)) return
+    p.walkAt = now + 350
+    if (!p.walker.walkTo({ x: target.x, y: target.y }) && !('moving' in target && target.moving)) {
+      p.following = undefined
+      send(p, { type: 'error', message: 'Туда не пройти' })
+    }
   }
 
   private tick() {
@@ -251,7 +359,19 @@ export class Room {
         p.pong = false
         p.ws.ping()
       }
+      this.follow(p, now)
       p.walker.tick(now)
+      if (p.viewing) {
+        const id = p.viewing
+        if (
+          isFallen(id)
+            ? distance(p.walker.actor, fallen[id]) > searchRange
+            : distance(p.walker.actor, this.positions[id]) > talkRange
+        ) {
+          p.viewing = undefined
+          send(p, { type: 'listing' })
+        }
+      }
       if (p.replies && distance(p.walker.actor, this.positions[p.replies.npc]) > talkRange)
         p.replies = undefined
       if (this.ticks % 40 === 0 && (p.walker.actor.x !== p.save.x || p.walker.actor.y !== p.save.y))

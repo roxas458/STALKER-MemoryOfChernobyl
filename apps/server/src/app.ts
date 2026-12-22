@@ -65,7 +65,7 @@ export async function makeApp(path: string, clock: () => number = Date.now) {
   app.get('/healthz', async (_req, res) => {
     res.header('Cache-Control', 'no-store')
     await store.ping()
-    return { ok: true, version: '0.2.0', storage: /^postgres(ql)?:/.test(path) ? 'postgres' : 'sqlite' }
+    return { ok: true, version: '0.3.0', storage: /^postgres(ql)?:/.test(path) ? 'postgres' : 'sqlite' }
   })
   app.get('/api/session', async (req) => {
     const save = await store.lookup(req.cookies[key])

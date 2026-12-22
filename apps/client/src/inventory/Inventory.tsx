@@ -16,6 +16,9 @@ import {
   type PackCommand,
   type Slot,
 } from '@moc/inventory'
+import { Exchange } from './Exchange.tsx'
+import { askPrice, isFallen, type Transfer, type Listing } from '@moc/inventory'
+import { factions } from '@moc/characters'
 import type { Actor, Positions } from '@moc/shared'
 import { ScrollRail } from '../ScrollRail.tsx'
 import { ItemArt, Radar, QuickBelt, digits, Gauge } from '../hud/Instruments.tsx'
@@ -27,7 +30,8 @@ type Props = {
   positions: Positions
   player: Actor
   pack: Pack
-  send: (command: PackCommand) => void
+  send: (command: PackCommand | Transfer) => void
+  listing?: Listing
   close: () => void
   notice: string
 }
@@ -65,7 +69,9 @@ function Details({
   pack,
   act,
   dismiss,
+  sell,
 }: {
+  sell?: () => void
   item: Item
   pack: Pack
   act: (where: Target) => void
@@ -84,6 +90,11 @@ function Details({
         {spec.condition !== undefined && '· ' + spec.condition + '%'}
       </small>
       <p>{spec.description}</p>
+      {sell && !!askPrice(item, 'sell') && (
+        <button className="secondary" onClick={sell}>
+          Продать · {askPrice(item, 'sell')} RU
+        </button>
+      )}
       {spec.slot && (
         <button className="secondary" onClick={() => act('toggle')}>
           {typeof stack.at === 'number' ? 'Экипировать' : 'В рюкзак'}
@@ -107,9 +118,11 @@ function Details({
   )
 }
 
-export function Inventory({ positions, minute, player, pack, send, close, notice }: Props) {
+export function Inventory({ listing, positions, minute, player, pack, send, close, notice }: Props) {
   const [selected, select] = useState<Item>()
-  const [bag, flip] = useState(false)
+  const [tab, flip] = useState<'gear' | 'bag' | 'source'>(listing ? 'source' : 'gear')
+  const shop = listing && !isFallen(listing.source)
+  const bag = tab === 'bag'
   const grid = useRef<HTMLDivElement>(null)
   const [ghost, carry] = useState<{ x: number; y: number; item: Item }>()
   const origin = useRef<{ x: number; y: number; item: Item } | undefined>(undefined)
@@ -261,14 +274,31 @@ export function Inventory({ positions, minute, player, pack, send, close, notice
     />
   ))
   return (
-    <Overlay className={'inventory ' + (bag ? 'show-bag' : '')} label="Инвентарь" close={close}>
-      <Radar minute={minute} positions={positions} player={player} radiation={pack.radiation} />
-      <QuickBelt pack={pack} use={(item) => act(item, 'use')} />
+    <Overlay
+      className={
+        'inventory ' +
+        (listing ? 'with-source ' : '') +
+        (bag ? 'show-bag' : tab === 'source' ? 'show-source' : '')
+      }
+      label={listing ? (shop ? 'Торговля' : 'Обыск') : 'Инвентарь'}
+      close={close}
+    >
+      {!listing && (
+        <>
+          <Radar minute={minute} positions={positions} player={player} radiation={pack.radiation} />
+          <QuickBelt pack={pack} use={(item) => act(item, 'use')} />
+        </>
+      )}
       <div className="pocket-tabs">
-        <button onClick={() => flip(false)} aria-pressed={!bag}>
+        {listing && (
+          <button onClick={() => flip('source')} aria-pressed={tab === 'source'}>
+            {shop ? 'Товары' : 'Обыск'}
+          </button>
+        )}
+        <button onClick={() => flip('gear')} aria-pressed={tab === 'gear'}>
           Снаряжение
         </button>
-        <button onClick={() => flip(true)} aria-pressed={bag}>
+        <button onClick={() => flip('bag')} aria-pressed={bag}>
           Рюкзак
         </button>
         <button onClick={close} aria-label="Закрыть">
@@ -282,6 +312,7 @@ export function Inventory({ positions, minute, player, pack, send, close, notice
         onPointerUp={release}
         onPointerCancel={clear}
       >
+        {listing && <Exchange listing={listing} send={send} />}
         <section className="equipment" aria-label="Снаряжение">
           <div className="worn">
             {gear('sidearm')}
@@ -309,7 +340,7 @@ export function Inventory({ positions, minute, player, pack, send, close, notice
           <div className="identity">
             <div className="passport">
               <span>{player.name}</span>
-              <small>Вольный сталкер</small>
+              <small>{factions[player.side ?? 'loner'].title}</small>
             </div>
             <div className="balance lcd">
               <small>DEPOSIT INFO</small>
@@ -347,6 +378,14 @@ export function Inventory({ positions, minute, player, pack, send, close, notice
           pack={pack}
           item={current}
           act={(dest) => act(current, dest)}
+          sell={
+            shop && listing
+              ? () => {
+                  send({ type: 'transfer', source: listing.source, action: 'sell', item: current })
+                  select(undefined)
+                }
+              : undefined
+          }
           dismiss={() => select(undefined)}
         />
       )}

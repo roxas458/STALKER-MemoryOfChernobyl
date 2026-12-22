@@ -58,6 +58,7 @@ export function QuickBelt({ pack, use }: { pack: Pack; use: (item: Item) => void
 }
 
 type RadarProps = {
+  span?: number
   positions: Positions
   minute: number
   player: Actor
@@ -66,8 +67,16 @@ type RadarProps = {
   goal?: NpcId
   onOpen?: () => void
 }
-export function Radar({ positions, minute, player, radiation = 0, actors, goal, onOpen }: RadarProps) {
-  const span = 316
+export function Radar({
+  span = 316,
+  positions,
+  minute,
+  player,
+  radiation = 0,
+  actors,
+  goal,
+  onOpen,
+}: RadarProps) {
   const offset = (coordinate: number, size: number) => ((coordinate - span / 2) * 100) / (size - span) + '%'
   function marker(target: { x: number; y: number; name: string }, name: string, primary = false) {
     const x = target.x - player.x,

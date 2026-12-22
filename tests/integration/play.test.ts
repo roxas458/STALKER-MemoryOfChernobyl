@@ -8,9 +8,9 @@ import { WebSocket } from 'ws'
 import type { Event } from '../../packages/network/src/index.ts'
 import { makeApp } from '../../apps/server/src/app.ts'
 
-function waitFor<T extends Event['type']>(socket: WebSocket, type: T) {
+function waitFor<T extends Event['type']>(socket: WebSocket, type: T, timeoutMs = 2500) {
   return new Promise<Extract<Event, { type: T }>>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Нет события ' + type)), 2500)
+    const timeout = setTimeout(() => reject(new Error('Нет события ' + type)), timeoutMs)
     function receive(data: Buffer) {
       const event = JSON.parse(data.toString())
       if (event.type !== type) return
@@ -211,3 +211,68 @@ it('переносит только подписанный прогресс в �
     await app.close()
   }
 })
+
+it('два игрока видят один и тот же рюкзак и не могут забрать одну аптечку дважды', async () => {
+  const app = await makeApp(':memory:')
+  try {
+    const url = await app.listen({ port: 0, host: '127.0.0.1' })
+    const join = async () => {
+      const guest = await app.inject({ url: '/api/auth', method: 'POST', payload: { mode: 'guest' } })
+      const session = guest.cookies[0]!
+      const ws = new WebSocket(url.replace('http', 'ws') + '/api/world', {
+        headers: { cookie: session.name + '=' + session.value },
+      })
+      await waitFor(ws, 'state')
+      return ws
+    }
+    const a = await join()
+    const b = await join()
+    a.send(JSON.stringify({ type: 'open', source: 'som' }))
+    expect((await waitFor(a, 'error')).message).toContain('ближе')
+    a.send(JSON.stringify({ type: 'open', source: 'guide' }))
+    expect((await waitFor(a, 'error')).message).toContain('заговори')
+    await Promise.all(
+      [a, b].map(async (ws) => {
+        ws.send(JSON.stringify({ type: 'approach', source: 'som' }))
+        const event = await waitFor(ws, 'listing', 6000)
+        expect(event.listing?.stock.goods.kit).toBe(1)
+      }),
+    )
+    const observed = waitFor(b, 'listing')
+    const mine = waitFor(a, 'inventory')
+    const take = JSON.stringify({ type: 'transfer', source: 'som', action: 'take', item: 'kit' })
+    a.send(take)
+    expect((await observed).listing?.stock.goods.kit).toBeUndefined()
+    expect((await mine).pack.stacks.kit?.count).toBe(5)
+    b.send(take)
+    expect((await waitFor(b, 'error')).message).toContain('уже забрали')
+  } finally {
+    await app.close()
+  }
+}, 10000)
+
+it('открывает разговор, даже когда курьер ушёл от костра за время доставки команды', async () => {
+  let time = 0
+  const app = await makeApp(':memory:', () => time)
+  try {
+    const url = await app.listen({ port: 0, host: '127.0.0.1' })
+    const guest = await app.inject({ url: '/api/auth', method: 'POST', payload: { mode: 'guest' } })
+    const session = guest.cookies[0]!
+    time = 145000
+    const ws = new WebSocket(url.replace('http', 'ws') + '/api/world', {
+      headers: { cookie: session.name + '=' + session.value },
+    })
+    const start = await waitFor(ws, 'state')
+    const me = start.actors[0]!
+    const courier = start.positions.courier
+    expect(Math.hypot(me.x - courier.x, me.y - courier.y)).toBeLessThan(108)
+    time = 151000
+    const far = (await waitFor(ws, 'state')).positions.courier
+    expect(Math.hypot(me.x - far.x, me.y - far.y)).toBeGreaterThan(108)
+    ws.send(JSON.stringify({ type: 'approach', source: 'courier' }))
+    // Walking from the fire to the truck takes 51 server ticks before the arrival check.
+    expect((await waitFor(ws, 'conversation', 6000)).dialogue.npc).toBe('courier')
+  } finally {
+    await app.close()
+  }
+}, 10000)

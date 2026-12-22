@@ -1,0 +1,244 @@
+.fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle var(--view), transparent 58%, #070b1066 89%, #080d12dc 120%, #0b1115ed);
+}
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: var(--mouse);
+  font: 500 13px/1.26 var(--mono);
+  text-shadow: 1px 1px 1px #000;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.tag[hidden] {
+  display: none;
+}
+.tag i,
+.tag i:before,
+.tag i:after {
+  position: absolute;
+  display: block;
+  left: 50%;
+  top: 50%;
+  content: '';
+}
+.tag i {
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  border: 2px solid #131511;
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 4px #0e110e78,
+    0 2px 6px 3px #0009;
+}
+.tag:not(.npc) i {
+  width: 17px;
+  height: 17px;
+  box-shadow:
+    0 0 0 1.5px var(--clan),
+    0 0 0 5px #0e110e88,
+    0 2px 9px 3px #000a;
+}
+.tag i:after {
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0.48;
+}
+.tag.self i:after {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--clan);
+  opacity: 1;
+}
+.tag.self.hurt i:after {
+  border-color: #ea5540;
+}
+.tag i:before {
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%) rotate(var(--course)) translateX(18px);
+  border: 5px solid transparent;
+  border-left: 8px solid var(--ink);
+  filter: drop-shadow(0 1px 2px black);
+  opacity: 0;
+}
+.tag.self i:before {
+  transform: translate(-50%, -50%) rotate(var(--course)) translateX(25px);
+}
+.tag.in-motion i:before,
+.tag.self i:before {
+  opacity: 1;
+}
+.tag span,
+.tag:hover:after,
+.tag.self:after {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  background: #0b100de3;
+  box-shadow: 0 1px 3px #1117;
+  color: #f1eee1;
+  border-bottom: 1px solid var(--ink);
+  pointer-events: none;
+}
+.tag.self span {
+  bottom: calc(100% + 9px);
+  color: #fff1b8;
+  border-color: var(--clan);
+}
+.tag:hover:after,
+.tag.self:after {
+  content: attr(data-action);
+  font-size: 11px;
+  color: #d9d3ba;
+  top: calc(100% + 6px);
+  bottom: auto;
+  border: 0;
+  background: #0c110ca6;
+}
+.tag:not(.npc) span::before,
+.tag.npc span::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 2px 0;
+  background: var(--clan);
+}
+.tag.npc span::before {
+  display: none;
+}
+.tag.target span::before {
+  display: inline-block;
+  background: #ffca44;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px #ff9400;
+}
+.tag.target i {
+  background: #ffcb4d;
+}
+.tag:hover,
+.tag.chosen {
+  z-index: 4;
+}
+.tag.quiet:not(:hover):not(:focus) span {
+  display: none;
+}
+.tag:hover i:after,
+.tag.chosen i:after {
+  width: 32px;
+  height: 32px;
+  opacity: 1;
+  border: 2px dashed #ffe49a;
+}
+.map-tools {
+  position: absolute;
+  z-index: 2;
+  right: max(12px, 1.2vw);
+  top: calc(max(10px, 1.9dvh) + 52px);
+  display: grid;
+  border: 2px ridge #595a50;
+  box-shadow:
+    inset 0 0 6px #000b,
+    1px 2px 8px #0007;
+  background:
+    linear-gradient(#171b1ab0, #121515d9),
+    url('/art/metals.webp') top left/360px;
+  color: #d9d7c7;
+}
+.map-tools button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-bottom: 1px solid #5b594b85;
+}
+.map-tools button[aria-pressed='true'],
+.map-tools button:hover {
+  color: #ffd578;
+  background: #c4953533;
+}
+.map-tools svg {
+  width: 17px;
+}
+@media (max-width: 680px) {
+  .tag {
+    font-size: 11px;
+  }
+  .tag span {
+    padding: 3px 4px;
+  }
+  .map-tools {
+    right: 7px;
+  }
+  .tag.self:after {
+    font-size: 10px;
+  }
+}
+@media (max-height: 490px) {
+  .map-tools {
+    top: 8px;
+    right: 60px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.field .fallen,
+.atlas button.grave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #a69f8c;
+  box-shadow:
+    0 0 0 3px #090a0d99,
+    0 0 9px #08080b;
+  background: #191616d1;
+  color: #e3ddcf;
+  font: 500 22px/1 var(--mono);
+  cursor: var(--mouse);
+}
+.atlas button.grave {
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  font-size: 17px;
+  width: 21px;
+  height: 21px;
+}
+.field .fallen[hidden] {
+  display: none;
+}
+.field .fallen:hover,
+.atlas button.grave:hover {
+  color: #ffe393;
+  border-color: currentColor;
+}
+.field .fallen:hover::after {
+  content: attr(title);
+  position: absolute;
+  bottom: 115%;
+  white-space: nowrap;
+  background: #131413e6;
+  padding: 4px 7px;
+  font: 13px var(--mono);
+}

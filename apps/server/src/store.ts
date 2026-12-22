@@ -5,14 +5,14 @@ import type { LifeSave } from '@moc/alife'
 import type { NpcId, Profile, Save } from '@moc/shared'
 import { starter, type Pack } from '@moc/inventory'
 import type { Line } from '@moc/dialogues'
-import { spawns } from '@moc/world'
+import { regular, startPoint, loadout, type Origin } from '@moc/characters'
 import { Database } from './database.ts'
 
-export type Character = Save & { pack: Pack; logs: Partial<Record<NpcId, Line[]>> }
+export type Character = Save & { origin: Origin; pack: Pack; logs: Partial<Record<NpcId, Line[]>> }
 const derive = promisify(scrypt)
 const digest = (token: string) => createHash('sha256').update(token).digest('hex')
 export const sessionSeconds = 7 * 86400
-export const profile = ({ id, name, portrait }: Save): Profile => ({ id, name, portrait })
+export const profile = ({ id, name, portrait, side }: Save): Profile => ({ id, name, portrait, side })
 
 export class Store {
   private db: Database
@@ -55,7 +55,14 @@ export class Store {
     if (!row) return
     const { details, ...base } = row
     const extra = details ? JSON.parse(details) : { pack: starter(), logs: {} }
-    return { ...base, pack: extra.pack, logs: extra.logs }
+    const origin: Origin = extra.origin ?? regular()
+    return {
+      ...base,
+      origin,
+      side: base.stage === 'crew' ? 'sky' : origin.faction,
+      pack: extra.pack,
+      logs: extra.logs,
+    }
   }
   async authorize(data: Authorization, count: number, restored?: Character) {
     if (data.mode === 'restore' && !restored) return
@@ -73,11 +80,12 @@ export class Store {
       const name = guest ? 'Гость-' + randomBytes(4).toString('hex') : data.name
       const salt = randomBytes(16).toString('hex')
       const hash = guest ? null : ((await derive(data.password, salt, 64)) as Buffer)
-      const spawn = restored ?? spawns[count % spawns.length]!
+      const origin = restored?.origin ?? (data.mode === 'register' ? data.origin : undefined) ?? regular()
+      const spawn = restored ?? startPoint(origin, count)
       if (
         !(await this.db.run(
-          `INSERT INTO players (id, name, canonical, portrait, salt, hash, x, y)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(canonical) DO NOTHING`,
+          `INSERT INTO players (id, name, canonical, portrait, salt, hash, x, y,stage,visits,details)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?) ON CONFLICT(canonical) DO NOTHING`,
           id,
           name,
           name.toLowerCase(),
@@ -86,10 +94,12 @@ export class Store {
           hash,
           spawn.x,
           spawn.y,
+          restored?.stage ?? 'arrival',
+          restored?.visits ?? 0,
+          JSON.stringify({ origin, pack: restored?.pack ?? loadout(origin), logs: restored?.logs ?? {} }),
         ))
       )
         return
-      if (restored) await this.persist({ ...restored, id, name })
     }
     const token = randomBytes(32).toString('base64url')
     await this.db.run(
@@ -110,7 +120,7 @@ export class Store {
       save.y,
       save.stage,
       save.visits,
-      JSON.stringify({ pack: save.pack, logs: save.logs }),
+      JSON.stringify({ origin: save.origin, pack: save.pack, logs: save.logs }),
       save.id,
     )
   }

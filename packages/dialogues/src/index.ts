@@ -1,8 +1,24 @@
+import { echo } from './echo.ts'
+export { second } from './echo.ts'
 import type { NpcId, Save, Stage, Report } from '@moc/shared'
 
-export type Line = { speaker: 'player' | 'npc'; text: string }
+export type Line = { task?: Stage; speaker: 'player' | 'npc'; text: string }
 export type Exchange = Conversation & { history: Line[] }
-export type Answer = 'fire' | 'signal' | 'story' | 'accept' | 'listen' | 'deliver' | 'work' | 'road'
+export type Answer =
+  | 'fire'
+  | 'signal'
+  | 'story'
+  | 'accept'
+  | 'listen'
+  | 'deliver'
+  | 'work'
+  | 'road'
+  | 'echo'
+  | 'trace'
+  | 'verify'
+  | 'release'
+  | 'hide'
+  | 'join'
 export type Conversation = {
   npc: NpcId
   line: string
@@ -13,7 +29,13 @@ export const tasks: Record<Stage, { text: string; npc?: NpcId }> = {
   arrival: { text: 'Поговорить с Маяком у костра', npc: 'guide' },
   transmitter: { text: 'Найти Иву у вышки за мостом', npc: 'operator' },
   return: { text: 'Передать запись Маяку', npc: 'guide' },
-  complete: { text: 'Отряд вышел на связь' },
+  complete: { text: 'Расспросить Маяка о записке под катушкой', npc: 'guide' },
+  trail: { text: 'Найти курьера Шороха', npc: 'courier' },
+  reel: { text: 'Сверить запись с журналом Клёна', npc: 'watch' },
+  decision: { text: 'Решить судьбу плёнки вместе с Ивой', npc: 'operator' },
+  broadcast: { text: 'Предупреждение передано · получено 450 RU' },
+  archive: { text: 'Плёнка передана · получено 250 RU', npc: 'operator' },
+  crew: { text: 'Принят в полевую группу «Чистого неба»' },
 }
 
 const accept = { id: 'accept', text: 'Схожу к вышке. Жди здесь.' } as const
@@ -22,6 +44,8 @@ const listen = { id: 'listen', text: 'Включай запись.' } as const
 // Only responses offered in the last conversation are accepted by the server.
 export function converse(save: Save, npc: NpcId, answer?: Answer, report?: Report): Conversation {
   const say = (line: string, ...replies: Conversation['replies']) => ({ npc, line, replies })
+  const followup = echo(save, npc, answer)
+  if (followup) return followup
   if (npc === 'courier' || npc === 'watch') {
     const courier = npc === 'courier'
     const duty = report?.duties[npc]
@@ -91,12 +115,6 @@ export function converse(save: Save, npc: NpcId, answer?: Answer, report?: Repor
       listen,
     )
   }
-  if (save.stage === 'complete')
-    return say(
-      'Ребята выбрались, ' +
-        save.name +
-        '. Помнишь, как мы ждали их у огня? Теперь здесь всегда найдётся место для тебя.',
-    )
   if (save.stage === 'return') {
     if (answer === 'deliver') {
       save.stage = 'complete'
@@ -131,7 +149,7 @@ export function converse(save: Save, npc: NpcId, answer?: Answer, report?: Repor
   const intro = save.visits++ ? 'Снова ты, ' + save.name + '. Решение принял?' : 'Грейся, ' + save.name + '.'
   return say(
     intro +
-      ' Вчера на том берегу пропал отряд. Сегодня на рассвете Ива поймала обрывок передачи. Она у вышки, за мостом. Мне нельзя бросать костёр, а по общей частоте я её не слышу. Сможешь принести запись?',
+      ' С тех пор как на болотах ударил большой выброс, на Кордоне не узнать троп. Вчера на том берегу пропал отряд. Сегодня на рассвете Ива поймала обрывок передачи. Она у вышки, за мостом. Мне нельзя бросать костёр, а по общей частоте я её не слышу. Сможешь принести запись?',
     { id: 'story', text: 'Что случилось с отрядом?' },
     fire,
     accept,

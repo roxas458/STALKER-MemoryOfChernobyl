@@ -9,12 +9,14 @@ export class Walker {
   actor: Actor
   destination?: Point
   private path: Point[] = []
+  private speed: number
   private axis = { x: 0, y: 0 }
   private until = 0
 
-  constructor(save: Save) {
+  constructor(save: Save, swift = false) {
+    this.speed = swift ? speed * 1.12 : speed
     const { id, name, portrait, x, y } = save
-    this.actor = { id, name, portrait, x, y, angle: 1.5, moving: false }
+    this.actor = { id, name, portrait, side: save.side, x, y, angle: 1.5, moving: false }
   }
 
   steer(x = 0, y = 0, now = 0) {
@@ -43,7 +45,7 @@ export class Walker {
       return
     }
     if (!length) return
-    const step = Math.min((speed * tickMs) / 1000, target ? length : Infinity)
+    const step = Math.min((this.speed * tickMs) / 1000, target ? length : Infinity)
     const x = a.x + (axis.x * step) / length
     const y = a.y + (axis.y * step) / length
     const start = { x: a.x, y: a.y }

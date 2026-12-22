@@ -1,3 +1,4 @@
+import type { Source, Stock } from '@moc/inventory'
 import { dayLength, type NpcId, type Dispatch } from '@moc/shared'
 import type { Stop } from './routes.ts'
 
@@ -17,6 +18,7 @@ export const activities = {
 } as const
 type Job = keyof typeof activities
 export type Resident = {
+  rations?: number
   from: Stop
   to: Stop
   job: Job
@@ -29,6 +31,7 @@ export type Resident = {
 }
 
 export type LifeSave = {
+  stocks?: Record<Source, Stock>
   version: 1
   wallMs: number
   time: number
@@ -97,9 +100,12 @@ export function finish(world: LifeSave, id: NpcId) {
   }
   switch (who.job) {
     case 'sleep':
+      who.rations = 3
       record('Заступает на смену.')
       return
     case 'meal':
+      who.rations = Math.max(0, (who.rations ?? 3) - 1)
+      return
     case 'rest':
       return
     case 'fire':

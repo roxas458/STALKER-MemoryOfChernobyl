@@ -1,6 +1,6 @@
 {
   "name": "@moc/server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -17,7 +17,8 @@
     "@moc/world": "workspace:*",
     "fastify": "5.12.8",
     "pg": "^8.23.1",
-    "ws": "8.23.2"
+    "ws": "8.23.2",
+    "@moc/characters": "workspace:*"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",

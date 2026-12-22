@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, ChevronsRight, Heart, Menu, MessageSquare, Backpack } from 'lucide-react'
+import type { Origin } from '@moc/characters'
 import type { Snapshot } from '@moc/network'
 import type { Actor } from '@moc/shared'
 import { catalog, equipped, type Item, type Pack } from '@moc/inventory'
@@ -9,6 +10,7 @@ import './hud.css'
 
 type HudProps = {
   minute: number
+  origin: Origin
   self: Actor
   frame: Snapshot
   pack: Pack
@@ -116,7 +118,8 @@ export function Hud(props: HudProps) {
         positions={frame.positions}
         player={self}
         actors={frame.actors}
-        goal={task.npc}
+        goal={props.origin.marks ? task.npc : undefined}
+        span={props.origin.profession === 'cartographer' ? 450 : 316}
         onOpen={() => show('map')}
       />
       <button className="field-menu" aria-label="Меню игры" title="Меню · Esc" onClick={() => show('pause')}>

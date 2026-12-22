@@ -1,3 +1,4 @@
+import { localStocks, type Source, type Stock } from '@moc/inventory'
 import { npcIds, type NpcId, type Positions, type Report, type Duty } from '@moc/shared'
 import { activities, finish, minuteMs, needs, plan, routines, type LifeSave, type Resident } from './plans.ts'
 import { position, stops, travelTime } from './routes.ts'
@@ -113,11 +114,41 @@ export class Life {
     const action = travelling ? (who.job === 'unload' ? 'Несёт батареи' : 'В пути') : activities[who.job]
     return {
       ...needs(who, w.time),
+      inventory: [
+        {
+          guide: 'Карта переправы',
+          courier: 'Почтовая сумка',
+          watch: 'Ключи от будки',
+          operator: 'Кассетный магнитофон',
+        }[id],
+        'Пайки ×' + (who.rations ?? 3),
+        ...(id === 'courier' && w.cargo ? ['Батареи ×' + w.cargo] : []),
+        ...(id === 'operator' ? ['Батареи ×' + w.batteries] : []),
+      ],
       action,
       place: stops[who.to].name,
       travelling,
       until: Math.ceil((travelling ? who.arrival : who.end) / minuteMs),
     }
+  }
+  stock(id: Source): Stock {
+    this.state.stocks ??= localStocks()
+    return this.state.stocks[id]
+  }
+  bulletin(broadcast: boolean) {
+    const w = this.state
+    if (broadcast && w.batteries > 0) {
+      w.batteries--
+      w.transmissions++
+    }
+    w.journal.unshift({
+      npc: 'operator',
+      minute: this.minute,
+      text: broadcast
+        ? 'По всем каналам КПК передано предупреждение об эхе у моста.'
+        : 'Получена запечатанная посылка для полевой группы.',
+    })
+    w.journal.length = Math.min(24, w.journal.length)
   }
   get minute() {
     return Math.floor(this.state.time / minuteMs)
